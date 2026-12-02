@@ -1,0 +1,46 @@
+# Development checklist
+
+Legend: ✅ done & verified · 🟡 done, awaiting external dependency · ⬜ not started
+
+## Phase 1: research & foundation
+- ✅ PREDICT pm-AMM: SDK `@pm-amm/sdk@0.2.0`, program `GV1F…N16y` (devnet + mainnet), mUSDC mint, faucet, hackathon kit
+- ✅ Verified on-chain: ~2.6k markets on devnet, ~310 live
+- ✅ Pyth: Hermes needs an API key → use on-chain push accounts instead (verified on both clusters)
+- ✅ Next.js 16 / React 19 / Tailwind 4 scaffold, single copy of web3.js 1.99
+
+## Phase 2: core product
+- ✅ Landing page (live preview, live stats)
+- ✅ Wallet Adapter (Phantom, Solflare, Standard) + devnet demo wallet
+- ✅ Overview dashboard, Exposure management, risk calculations
+- ✅ Hedge discovery (filters: asset, type, expiry, probability, liquidity, terms)
+- ✅ What-if simulator (slider, presets, basis-risk override)
+
+## Phase 3: blockchain integration
+- ✅ Market discovery from program accounts
+- ✅ Exact quotes (accrual + fee), tested against SDK math
+- ✅ Swap tx: simulate → sign → send → confirm → verify deltas
+- ✅ Claim winnings tx
+- ✅ Positions from on-chain token balances
+- ✅ Fee sponsorship relayer (faucet SOL reserve is empty)
+- 🟡 Live swap executed from the UI: blocked on devnet SOL for the sponsor/builder wallet
+- 🟡 PRE-HEDGE Pyth-terms markets created on devnet: same blocker
+- 🟡 End-to-end resolve + claim on a short-dated market: same blocker
+
+## Phase 4: Smart Hedge Engine
+- ✅ Relevance, protective side, exact-quote sizing, coverage, flags, score, explanations
+
+## Phase 5: polish
+- ✅ Responsive (mobile drawer, stacked layouts), loading, empty and error states, tooltips
+- ✅ Light "operator console" design per the reference
+
+## Phase 6: testing
+- ✅ 51 unit tests (`npm test`)
+- ✅ Production builds (webpack + Turbopack)
+- ✅ Headless-browser smoke tests of every page (no console errors)
+- 🟡 Real devnet trade via UI (see above)
+
+## Phase 7: submission
+- ✅ README, architecture, bounty write-up, demo script
+- ⬜ Vercel deployment (needs the user's Vercel account)
+- ⬜ Public GitHub repository visibility (the user's decision)
+- ⬜ Screenshots / demo video

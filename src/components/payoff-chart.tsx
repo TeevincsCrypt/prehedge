@@ -64,7 +64,7 @@ export function PayoffChart({
           />
           <YAxis tickFormatter={(v) => usd(v, { decimals: 0, compact: true })} tick={{ fontSize: 11, fill: "#9a968f" }} axisLine={false} tickLine={false} width={64} />
           <ReferenceLine y={0} stroke="#cfcac2" />
-          {inRange(liquidation) && <ReferenceLine x={liquidation!} stroke="var(--loss)" strokeDasharray="4 4" label={{ value: "Liq.", position: "insideTopLeft", fill: "var(--loss)", fontSize: 11 }} />}
+          {inRange(liquidation) && <ReferenceLine x={liquidation!} stroke="var(--loss)" strokeDasharray="4 4" label={{ value: "Liq.", position: "insideBottomLeft", fill: "var(--loss)", fontSize: 11 }} />}
           {strikes.filter(inRange).map((s) => (
             <ReferenceLine key={s} x={s} stroke="var(--violet)" strokeDasharray="2 4" label={{ value: `K ${fmtPrice(s, asset)}`, position: "insideTopRight", fill: "var(--violet)", fontSize: 11 }} />
           ))}
