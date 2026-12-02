@@ -47,11 +47,11 @@ export function PayoffChart({
         <ComposedChart data={data} margin={{ top: 16, right: 12, bottom: 4, left: 4 }}>
           <defs>
             <linearGradient id={`h-${gid}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--brand)" stopOpacity={0.22} />
+              <stop offset="0%" stopColor="var(--brand)" stopOpacity={0.3} />
               <stop offset="100%" stopColor="var(--brand)" stopOpacity={0.02} />
             </linearGradient>
           </defs>
-          <CartesianGrid stroke="#eeebe6" strokeDasharray="3 4" vertical={false} />
+          <CartesianGrid stroke="rgba(23,22,26,0.07)" strokeDasharray="3 4" vertical={false} />
           <XAxis
             dataKey="price"
             type="number"
@@ -63,7 +63,7 @@ export function PayoffChart({
             ticks={ticks}
           />
           <YAxis tickFormatter={(v) => usd(v, { decimals: 0, compact: true })} tick={{ fontSize: 11, fill: "#9a968f" }} axisLine={false} tickLine={false} width={64} />
-          <ReferenceLine y={0} stroke="#cfcac2" />
+          <ReferenceLine y={0} stroke="rgba(23,22,26,0.18)" />
           {inRange(liquidation) && <ReferenceLine x={liquidation!} stroke="var(--loss)" strokeDasharray="4 4" label={{ value: "Liq.", position: "insideBottomLeft", fill: "var(--loss)", fontSize: 11 }} />}
           {strikes.filter(inRange).map((s) => (
             <ReferenceLine key={s} x={s} stroke="var(--violet)" strokeDasharray="2 4" label={{ value: `K ${fmtPrice(s, asset)}`, position: "insideTopRight", fill: "var(--violet)", fontSize: 11 }} />
@@ -76,7 +76,7 @@ export function PayoffChart({
               if (!active || !payload?.length) return null;
               const p = payload[0].payload as PayoffPoint;
               return (
-                <div className="rounded-[12px] border border-line bg-panel px-3 py-2 text-[12px] shadow-lg num">
+                <div className="glass-strong rounded-[16px] px-3 py-2 text-[12px] num">
                   <div className="mb-1 font-semibold text-ink">{asset} at {fmtPrice(Number(label), asset)}</div>
                   <div className="flex justify-between gap-6 text-ink-3">Without protection <span className={p.unhedged < 0 ? "text-loss" : "text-gain"}>{usd(p.unhedged, { sign: true })}</span></div>
                   {showHedged && <div className="flex justify-between gap-6 text-ink-3">With PRE-HEDGE <span className={p.hedged < 0 ? "text-loss" : "text-gain"}>{usd(p.hedged, { sign: true })}</span></div>}

@@ -7,7 +7,7 @@ import { cn } from "@/lib/format";
 
 /* ---------- Panel ---------- */
 export function Panel({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-[18px] border border-line bg-panel shadow-panel", className)} {...p} />;
+  return <div className={cn("glass rounded-[22px]", className)} {...p} />;
 }
 export function PanelHeader({
   title,
@@ -38,13 +38,13 @@ export const Button = React.forwardRef<
   React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant; size?: "sm" | "md" | "lg"; loading?: boolean }
 >(function Button({ className, variant = "primary", size = "md", loading, disabled, children, ...p }, ref) {
   const v: Record<BtnVariant, string> = {
-    primary: "bg-brand text-white hover:bg-brand-600 shadow-[0_6px_16px_-6px_rgba(242,85,44,0.55)]",
-    secondary: "bg-panel text-ink border border-line hover:border-line-2 hover:bg-panel-2",
-    ghost: "text-ink-2 hover:bg-panel-2 hover:text-ink",
+    primary: "glass-brand",
+    secondary: "glass-soft text-ink hover:bg-white/65",
+    ghost: "text-ink-2 hover:bg-white/50 hover:text-ink",
     danger: "bg-loss text-white hover:opacity-90",
-    dark: "bg-ink text-white hover:bg-black",
+    dark: "glass-dark hover:brightness-110",
   };
-  const s = { sm: "h-8 px-3 text-[12.5px] rounded-[10px]", md: "h-10 px-4 text-[13.5px] rounded-[12px]", lg: "h-12 px-6 text-[15px] rounded-[14px]" };
+  const s = { sm: "h-8 px-3.5 text-[12.5px] rounded-full", md: "h-10 px-4.5 text-[13.5px] rounded-full", lg: "h-12 px-6 text-[15px] rounded-full" };
   return (
     <button
       ref={ref}
@@ -66,8 +66,8 @@ export const Button = React.forwardRef<
 /* ---------- Pills & badges ---------- */
 type Tone = "neutral" | "brand" | "gain" | "loss" | "warn" | "violet" | "dark";
 const toneCls: Record<Tone, string> = {
-  neutral: "bg-panel-2 text-ink-2 border-line",
-  brand: "bg-brand-50 text-brand-600 border-brand-100",
+  neutral: "bg-white/55 text-ink-2 border-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-sm",
+  brand: "bg-brand-50/80 text-brand-600 border-brand-100/80 backdrop-blur-sm",
   gain: "bg-gain-50 text-gain border-transparent",
   loss: "bg-loss-50 text-loss border-transparent",
   warn: "bg-warn-50 text-warn border-transparent",
@@ -97,9 +97,9 @@ export function Delta({ value, suffix, invert, className }: { value: number | nu
 
 /* ---------- Icon tile ---------- */
 export function IconTile({ icon: Icon, tone = "brand", className }: { icon: React.ElementType; tone?: "brand" | "gain" | "loss" | "violet" | "neutral"; className?: string }) {
-  const t = { brand: "bg-brand-50 text-brand", gain: "bg-gain-50 text-gain", loss: "bg-loss-50 text-loss", violet: "bg-violet-50 text-violet", neutral: "bg-panel-2 text-ink-2" }[tone];
+  const t = { brand: "bg-brand-50/90 text-brand", gain: "bg-gain-50/90 text-gain", loss: "bg-loss-50/90 text-loss", violet: "bg-violet-50/90 text-violet", neutral: "bg-white/60 text-ink-2" }[tone];
   return (
-    <span className={cn("inline-flex h-8 w-8 items-center justify-center rounded-[10px]", t, className)}>
+    <span className={cn("inline-flex h-8 w-8 items-center justify-center rounded-[11px] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(60,30,20,0.06)]", t, className)}>
       <Icon className="h-4 w-4" strokeWidth={2} />
     </span>
   );
@@ -160,7 +160,7 @@ export const TooltipProvider = TooltipPrimitive.Provider;
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement> & { prefix?: string; suffix?: string }>(
   function Input({ className, prefix, suffix, ...p }, ref) {
     return (
-      <div className={cn("flex h-10 items-center rounded-[12px] border border-line bg-panel px-3 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand-100", className)}>
+      <div className={cn("flex h-10 items-center rounded-[14px] border border-white/80 bg-white/55 px-3 shadow-[inset_0_1px_2px_rgba(60,30,20,0.08)] backdrop-blur-md focus-within:border-brand focus-within:bg-white/80 focus-within:ring-2 focus-within:ring-brand-100", className)}>
         {prefix && <span className="mr-1.5 text-[13px] text-ink-3">{prefix}</span>}
         <input ref={ref} className="h-full w-full min-w-0 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink-3 num" {...p} />
         {suffix && <span className="ml-1.5 whitespace-nowrap text-[12.5px] text-ink-3">{suffix}</span>}
@@ -196,10 +196,10 @@ export function Segmented<T extends string>({
   size?: "sm" | "md";
 }) {
   return (
-    <div role="radiogroup" className={cn("inline-flex rounded-[12px] border border-line bg-panel-2 p-1", className)}>
+    <div role="radiogroup" className={cn("glass-soft inline-flex rounded-full p-1", className)}>
       {options.map((o) => {
         const active = o.value === value;
-        const activeTone = o.tone === "gain" ? "bg-gain text-white" : o.tone === "loss" ? "bg-loss text-white" : o.tone === "brand" ? "bg-brand text-white" : "bg-panel text-ink shadow-sm";
+        const activeTone = o.tone === "gain" ? "bg-gain text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]" : o.tone === "loss" ? "bg-loss text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]" : o.tone === "brand" ? "glass-brand" : "glass-lens text-ink";
         return (
           <button
             key={o.value}
@@ -208,7 +208,7 @@ export function Segmented<T extends string>({
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              "flex-1 whitespace-nowrap rounded-[9px] font-medium transition-colors",
+              "flex-1 whitespace-nowrap rounded-full font-medium transition-all",
               size === "sm" ? "px-2.5 py-1 text-[12px]" : "px-3.5 py-1.5 text-[13px]",
               active ? activeTone : "text-ink-3 hover:text-ink-2",
             )}
@@ -223,9 +223,9 @@ export function Segmented<T extends string>({
 
 /* ---------- Progress ---------- */
 export function Progress({ value, tone = "brand", className }: { value: number; tone?: "brand" | "gain" | "loss" | "violet" | "warn"; className?: string }) {
-  const bg = { brand: "bg-brand", gain: "bg-gain", loss: "bg-loss", violet: "bg-violet", warn: "bg-warn" }[tone];
+  const bg = { brand: "glass-brand", gain: "bg-gain", loss: "bg-loss", violet: "bg-violet", warn: "bg-warn" }[tone];
   return (
-    <div className={cn("h-2 w-full overflow-hidden rounded-full bg-[#f0eeea]", className)}>
+    <div className={cn("h-2 w-full overflow-hidden rounded-full bg-white/60 shadow-[inset_0_1px_2px_rgba(60,30,20,0.12)]", className)}>
       <div className={cn("h-full rounded-full transition-[width] duration-500", bg)} style={{ width: `${Math.max(0, Math.min(100, value * 100))}%` }} />
     </div>
   );
@@ -242,7 +242,7 @@ export function Gauge({ value, label, sub, size = 168 }: { value: number | null;
   return (
     <div className="flex flex-col items-center">
       <svg width={size} height={size / 2 + 14} viewBox={`0 0 ${size} ${size / 2 + 14}`} role="img" aria-label={`${label}: ${value === null ? "n/a" : Math.round(v * 100) + "%"}`}>
-        <path d={arc} fill="none" stroke="#efece7" strokeWidth={14} strokeLinecap="round" />
+        <path d={arc} fill="none" stroke="rgba(255,255,255,0.75)" strokeWidth={14} strokeLinecap="round" />
         {v > 0.005 && <path d={arc} fill="none" stroke="var(--brand)" strokeWidth={14} strokeLinecap="round" strokeDasharray={`${len * v} ${len}`} />}
       </svg>
       <div className="-mt-12 text-center">
@@ -256,7 +256,7 @@ export function Gauge({ value, label, sub, size = 168 }: { value: number | null;
 
 /* ---------- Skeleton / empty ---------- */
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-[10px] bg-[#efede9]", className)} />;
+  return <div className={cn("animate-pulse rounded-[12px] bg-white/50", className)} />;
 }
 
 export function Empty({ icon: Icon, title, body, action, className }: { icon: React.ElementType; title: string; body?: React.ReactNode; action?: React.ReactNode; className?: string }) {
@@ -271,9 +271,9 @@ export function Empty({ icon: Icon, title, body, action, className }: { icon: Re
 }
 
 export function Notice({ tone = "warn", icon: Icon = Info, children, className }: { tone?: "warn" | "loss" | "neutral" | "brand" | "gain"; icon?: React.ElementType; children: React.ReactNode; className?: string }) {
-  const t = { warn: "bg-warn-50 text-[#7a5212]", loss: "bg-loss-50 text-loss", neutral: "bg-panel-2 text-ink-2 border border-line", brand: "bg-brand-50 text-brand-600", gain: "bg-gain-50 text-gain" }[tone];
+  const t = { warn: "bg-warn-50/85 text-[#7a5212] backdrop-blur-md", loss: "bg-loss-50/85 text-loss backdrop-blur-md", neutral: "glass-soft text-ink-2", brand: "bg-brand-50/85 text-brand-600 backdrop-blur-md", gain: "bg-gain-50/85 text-gain backdrop-blur-md" }[tone];
   return (
-    <div className={cn("flex gap-2.5 rounded-[12px] px-3.5 py-2.5 text-[12.5px] leading-relaxed", t, className)}>
+    <div className={cn("flex gap-2.5 rounded-[16px] px-3.5 py-2.5 text-[12.5px] leading-relaxed", t, className)}>
       <Icon className="mt-0.5 h-4 w-4 shrink-0" />
       <div className="min-w-0">{children}</div>
     </div>
@@ -299,14 +299,14 @@ export function Dialog({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[rgba(23,22,26,0.35)] backdrop-blur-[2px]" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[rgba(40,24,18,0.18)] backdrop-blur-[6px]" />
         <DialogPrimitive.Content
           className={cn(
-            "fixed left-1/2 top-1/2 z-50 max-h-[92vh] w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[22px] border border-line bg-panel shadow-[0_24px_64px_-16px_rgba(23,22,26,0.3)] focus:outline-none",
+            "glass-strong fixed left-1/2 top-1/2 z-50 max-h-[92vh] w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[28px] focus:outline-none",
             wide ? "max-w-[880px]" : "max-w-[520px]",
           )}
         >
-          <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-panel/95 px-5 py-4 backdrop-blur">
+          <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-white/70 bg-white/55 px-5 py-4 backdrop-blur-xl">
             <div className="min-w-0">
               <DialogPrimitive.Title className="text-[16px] font-semibold tracking-[-0.01em] text-ink">{title}</DialogPrimitive.Title>
               {description ? (
@@ -315,7 +315,7 @@ export function Dialog({
                 <DialogPrimitive.Description className="sr-only">Dialog</DialogPrimitive.Description>
               )}
             </div>
-            <DialogPrimitive.Close className="rounded-[10px] p-1.5 text-ink-3 hover:bg-panel-2 hover:text-ink" aria-label="Close">
+            <DialogPrimitive.Close className="glass-soft rounded-full p-1.5 text-ink-3 hover:text-ink" aria-label="Close">
               <X className="h-4 w-4" />
             </DialogPrimitive.Close>
           </div>

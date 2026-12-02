@@ -11,7 +11,7 @@ export function RecCard({ rec, position, onHedge, compact }: { rec: Recommendati
   const m = rec.market;
   const risks = rec.flags.filter((f) => f.level !== "info");
   return (
-    <div className="rounded-[16px] border border-line bg-panel p-4">
+    <div className="glass-soft rounded-[20px] p-4">
       <div className="flex items-start gap-3">
         <AssetMark asset={m.asset} />
         <div className="min-w-0 flex-1">

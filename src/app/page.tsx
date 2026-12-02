@@ -29,7 +29,7 @@ import { cn, pct, price, usd, ago } from "@/lib/format";
 
 export default function Landing() {
   return (
-    <div className="min-h-dvh bg-canvas">
+    <div className="min-h-dvh">
       <Nav />
       <Hero />
       <LiveStrip />
@@ -46,8 +46,8 @@ export default function Landing() {
 
 function Nav() {
   return (
-    <header className="sticky top-0 z-30 border-b border-line/70 bg-canvas/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-6 px-4 sm:px-6">
+    <header className="sticky top-0 z-30 px-3 pt-3 sm:px-5">
+      <div className="glass mx-auto flex h-[62px] max-w-[1200px] items-center gap-6 rounded-[26px] pl-3 pr-2.5 sm:pl-4">
         <Logo />
         <nav className="ml-4 hidden items-center gap-1 text-[13.5px] font-medium text-ink-2 md:flex" aria-label="Primary">
           {[
@@ -58,9 +58,9 @@ function Nav() {
             { href: "#risk", label: "Risk" },
           ].map((l) =>
             l.href.startsWith("#") ? (
-              <a key={l.href} href={l.href} className="rounded-[10px] px-3 py-2 hover:bg-panel-2 hover:text-ink">{l.label}</a>
+              <a key={l.href} href={l.href} className="rounded-full px-3.5 py-2 hover:bg-white/60 hover:text-ink">{l.label}</a>
             ) : (
-              <Link key={l.href} href={l.href} className="rounded-[10px] px-3 py-2 hover:bg-panel-2 hover:text-ink">{l.label}</Link>
+              <Link key={l.href} href={l.href} className="rounded-full px-3.5 py-2 hover:bg-white/60 hover:text-ink">{l.label}</Link>
             ),
           )}
         </nav>
@@ -135,7 +135,7 @@ function HeroPreview() {
 
   return (
     <div className="relative">
-      <div className="rounded-[26px] border border-line bg-[#f9f8f6] p-3 shadow-[0_40px_90px_-40px_rgba(23,22,26,0.35)]">
+      <div className="glass-soft rounded-[32px] p-3 shadow-[0_40px_90px_-40px_rgba(90,40,20,0.45)]">
         <Panel className="p-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
@@ -158,7 +158,7 @@ function HeroPreview() {
             {data.length ? <PayoffChart data={data} asset="SOL" current={spot ?? undefined} marker={sim ?? undefined} liquidation={spot ? (spot * 0.8) / 0.995 : null} strikes={legs.map((l) => l.terms.strike)} height={210} showHedged={!!leg} /> : <div className="h-[210px] animate-pulse rounded-[12px] bg-panel-2" />}
           </div>
           <input type="range" min={-30} max={30} step={0.5} value={move * 100} onChange={(e) => setMove(Number(e.target.value) / 100)} className="ph-range mt-1 w-full" style={{ ["--fill" as string]: `${((move + 0.3) / 0.6) * 100}%` }} aria-label="Simulated SOL price move" />
-          <div className="mt-3 rounded-[12px] bg-panel-2 px-3 py-2.5 text-[12px] leading-relaxed text-ink-2">
+          <div className="mt-3 rounded-[16px] bg-white/55 px-3 py-2.5 text-[12px] leading-relaxed text-ink-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
             {rec ? (
               <>
                 <b className="text-ink">Live quote:</b> {usd(rec.cost)} buys {rec.tokens.toFixed(1)} {rec.side.toUpperCase()} on “{rec.market.name}”, paying {usd(rec.payout)} if it resolves {rec.side.toUpperCase()}.
@@ -171,7 +171,7 @@ function HeroPreview() {
           </div>
         </Panel>
       </div>
-      <div className="absolute -bottom-5 -left-4 hidden rounded-[16px] border border-line bg-panel px-4 py-3 shadow-panel sm:block">
+      <div className="glass absolute -bottom-5 -left-4 hidden rounded-[20px] px-4 py-3 sm:block">
         <div className="text-[11px] text-ink-3">Drag the slider</div>
         <div className="text-[13px] font-semibold">See protection kick in</div>
       </div>
@@ -181,7 +181,7 @@ function HeroPreview() {
 
 function Mini({ k, v, sub, tone, highlight }: { k: string; v: string; sub?: string; tone?: "gain" | "loss"; highlight?: boolean }) {
   return (
-    <div className={cn("rounded-[12px] px-3 py-2", highlight ? "bg-brand-50" : "bg-panel-2")}>
+    <div className={cn("rounded-[16px] px-3 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]", highlight ? "bg-brand-50/85" : "bg-white/55")}>
       <div className="text-[10.5px] text-ink-3">{k}</div>
       <div className={cn("text-[15px] font-semibold num", tone === "gain" && "text-gain", tone === "loss" && "text-loss")}>{v}</div>
       {sub && <div className="text-[10.5px] text-ink-3 num">{sub}</div>}
@@ -257,7 +257,7 @@ function HowItWorks() {
     { icon: Eye, t: "Monitor", b: "Combined perp + hedge P&L, live probabilities, resolution and one-click claims." },
   ];
   return (
-    <section className="border-y border-line bg-[#f9f8f6]">
+    <section className="border-y border-white/60 bg-white/25 backdrop-blur-[2px]">
       <div className="mx-auto max-w-[1200px] px-4 py-20 sm:px-6">
         <SectionHead id="how" eyebrow="How it works" title="Trade → identify risk → hedge → monitor" />
         <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -306,7 +306,7 @@ function Assets() {
   const { prices } = usePrices();
   const { hedge } = useHedgeMarkets();
   return (
-    <section className="border-y border-line bg-[#f9f8f6]">
+    <section className="border-y border-white/60 bg-white/25 backdrop-blur-[2px]">
       <div className="mx-auto max-w-[1200px] px-4 py-20 sm:px-6">
         <SectionHead id="assets" eyebrow="Supported assets" title="SOL, BTC and ETH perps" body="Prices come from Pyth's on-chain push feeds. Staleness is shown, never hidden." />
         <div className="mt-10 grid gap-4 md:grid-cols-3">
@@ -343,7 +343,7 @@ function RiskSection() {
       <SectionHead id="risk" eyebrow="Risk, honestly" title="Protection with the fine print up front" />
       <div className="mt-10 grid gap-4 md:grid-cols-2">
         {items.map((i) => (
-          <div key={i.t} className="rounded-[18px] border border-line bg-panel p-6">
+          <div key={i.t} className="glass rounded-[22px] p-6">
             <h3 className="flex items-center gap-2 text-[15px] font-semibold"><span className="h-2 w-2 rounded-full bg-brand" />{i.t}</h3>
             <p className="mt-2 text-[13.5px] leading-relaxed text-ink-2">{i.b}</p>
           </div>
@@ -356,14 +356,14 @@ function RiskSection() {
 function Cta() {
   return (
     <section className="mx-auto max-w-[1200px] px-4 pb-20 sm:px-6">
-      <div className="relative overflow-hidden rounded-[28px] bg-brand px-6 py-14 text-center text-white sm:px-12">
+      <div className="glass-brand relative overflow-hidden rounded-[34px] px-6 py-14 text-center text-white sm:px-12">
         <div aria-hidden className="absolute -left-20 -top-24 h-72 w-72 rounded-full bg-white/10" />
         <div aria-hidden className="absolute -bottom-28 -right-10 h-80 w-80 rounded-full bg-white/10" />
         <h2 className="relative text-[32px] font-semibold tracking-[-0.03em] sm:text-[42px]">Keep the position. Add the protection.</h2>
         <p className="relative mx-auto mt-3 max-w-[560px] text-[15px] text-white/85">Connect Phantom or Solflare on devnet — or start instantly with a funded demo wallet. Every trade is a real pm-AMM transaction you sign.</p>
         <div className="relative mt-7 flex flex-wrap justify-center gap-3">
           <Link href="/app"><Button size="lg" variant="dark">Launch PRE-HEDGE <ArrowRight className="h-4 w-4" /></Button></Link>
-          <Link href="/app/simulator"><Button size="lg" variant="secondary" className="border-white/30 bg-white/10 text-white hover:bg-white/20">Open the simulator</Button></Link>
+          <Link href="/app/simulator"><Button size="lg" variant="ghost" className="border border-white/50 bg-white/15 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-md hover:bg-white/25 hover:text-white">Open the simulator</Button></Link>
         </div>
       </div>
     </section>
