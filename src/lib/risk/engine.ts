@@ -285,7 +285,7 @@ export function recommend(p: PerpPosition, markets: HedgeMarket[], opts: EngineO
     const efficiencyScore = clamp((multiple - 1) / 9, 0, 1) * 20;
     const proximityScore = (1 - clamp(adverseGap / 0.25, 0, 1)) * 20;
     const termsScore = m.termsSource === "prehedge" ? 15 : m.settlement === "at-expiry" ? 8 : 3;
-    const penalties = flags.reduce((s, f) => s + (f.level === "risk" ? 10 : f.code === "expiry-early" ? 8 : f.code === "liquidity" ? 6 : f.code === "itm" ? 10 : 0), 0);
+    const penalties = flags.reduce((s, f) => s + (f.level === "risk" ? 10 : f.code === "expiry-early" ? 8 : f.code === "expiry-late" ? 6 : f.code === "liquidity" ? 6 : f.code === "itm" ? 10 : f.code === "touch" || f.code === "unspecified" ? 4 : 0), 0);
     const score = clamp(Math.round(coverageScore + efficiencyScore + proximityScore + termsScore - penalties), 0, 100);
 
     const summary =
