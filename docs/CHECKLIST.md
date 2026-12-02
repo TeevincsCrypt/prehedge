@@ -31,7 +31,7 @@ Legend: ✅ done & verified · 🟡 done, awaiting external dependency · ⬜ no
 
 ## Phase 5: polish
 - ✅ Responsive (mobile drawer, stacked layouts), loading, empty and error states, tooltips
-- ✅ Light "operator console" design per the reference
+- ✅ Light "operator console" design per the reference; top-bar navigation (no sidebar), mobile drop-down menu
 
 ## Phase 6: testing
 - ✅ 51 unit tests (`npm test`)

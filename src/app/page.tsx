@@ -49,14 +49,22 @@ function Nav() {
     <header className="sticky top-0 z-30 border-b border-line/70 bg-canvas/85 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-6 px-4 sm:px-6">
         <Logo />
-        <nav className="ml-6 hidden items-center gap-6 text-[13.5px] text-ink-2 md:flex" aria-label="Sections">
-          <a href="#how" className="hover:text-ink">How it works</a>
-          <a href="#pmamm" className="hover:text-ink">Why pm-AMM</a>
-          <a href="#assets" className="hover:text-ink">Markets</a>
-          <a href="#risk" className="hover:text-ink">Risk</a>
+        <nav className="ml-4 hidden items-center gap-1 text-[13.5px] font-medium text-ink-2 md:flex" aria-label="Primary">
+          {[
+            { href: "#how", label: "How it works" },
+            { href: "#pmamm", label: "Why pm-AMM" },
+            { href: "/app/markets", label: "Markets" },
+            { href: "/app/simulator", label: "Simulator" },
+            { href: "#risk", label: "Risk" },
+          ].map((l) =>
+            l.href.startsWith("#") ? (
+              <a key={l.href} href={l.href} className="rounded-[10px] px-3 py-2 hover:bg-panel-2 hover:text-ink">{l.label}</a>
+            ) : (
+              <Link key={l.href} href={l.href} className="rounded-[10px] px-3 py-2 hover:bg-panel-2 hover:text-ink">{l.label}</Link>
+            ),
+          )}
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          <Link href="/app/simulator" className="hidden sm:block"><Button variant="ghost">Simulator</Button></Link>
           <Link href="/app"><Button>Launch app <ArrowRight className="h-4 w-4" /></Button></Link>
         </div>
       </div>
