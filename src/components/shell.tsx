@@ -41,12 +41,8 @@ export const NAV = [
 export function Logo({ className, compact }: { className?: string; compact?: boolean }) {
   return (
     <Link href="/" className={cn("flex shrink-0 items-center gap-2.5", className)} aria-label="PRE-HEDGE home">
-      <span className="glass-brand inline-flex h-9 w-9 items-center justify-center rounded-[12px]">
-        <svg viewBox="0 0 64 64" className="h-5 w-5" aria-hidden>
-          <path d="M32 9 15 16v12c0 11.5 7.3 20.2 17 24 9.7-3.8 17-12.5 17-24V16L32 9Z" fill="none" stroke="#fff" strokeWidth="5.5" strokeLinejoin="round" />
-          <path d="m23 33 7-7 4.5 4.5L42 23" fill="none" stroke="#fff" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element -- static SVG mark, no optimisation needed */}
+      <img src="/logo.svg" alt="" width={46} height={32} className="h-8 w-auto drop-shadow-[0_6px_10px_rgba(242,85,44,0.28)]" />
       {!compact && <span className="text-[16px] font-semibold tracking-[-0.02em] text-ink">PRE-HEDGE</span>}
     </Link>
   );

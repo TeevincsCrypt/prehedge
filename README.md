@@ -1,3 +1,5 @@
+<p align="center"><img src="public/logo.svg" width="120" alt="PRE-HEDGE logo"></p>
+
 # PRE-HEDGE
 
 **Trade the upside. Hedge the downside.**
