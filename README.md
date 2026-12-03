@@ -5,7 +5,8 @@
 PRE-HEDGE is a protection layer for perpetual traders on Solana. You keep your leveraged perp position, and PRE-HEDGE finds and buys **event-based protection** on the **PREDICT pm-AMM**: outcome tokens that pay out when your adverse move happens.
 
 > Built for the Solana **Perps & Prediction Markets** hackathon. It targets the main track and the **PREDICT "Best use of the pm-AMM"** bounty.
-> Runs on **Solana devnet** with mock USDC (mUSDC). Test tokens have no value.
+> Runs on **Solana mainnet-beta** with real USDC by default (`NEXT_PUBLIC_CLUSTER=devnet` switches to the devnet test build with mock USDC).
+> Unaudited hackathon software: prediction-market positions can lose 100% of the premium.
 
 ```
 TRADE  →  IDENTIFY RISK  →  FIND HEDGE  →  PURCHASE PROTECTION  →  MONITOR EXPOSURE
@@ -17,16 +18,17 @@ TRADE  →  IDENTIFY RISK  →  FIND HEDGE  →  PURCHASE PROTECTION  →  MONIT
 
 | Area | Status | Notes |
 |---|---|---|
-| Wallets | ✅ | Phantom, Solflare and any Wallet Standard wallet, plus a **1-tap devnet demo wallet** funded by the PREDICT faucet (the pattern PREDICT recommends) |
-| Prices | ✅ | **Pyth on-chain push-feed accounts** (PriceUpdateV2), read on both devnet and mainnet-beta; the freshest is used; **staleness is shown** |
-| Market discovery | ✅ | Every live account of the pm-AMM program (`getProgramAccounts`, ~2.6k markets); titles parsed into strike terms (~100 live SOL/BTC/ETH hedge markets) |
+| Wallets | ✅ | Phantom, Solflare and any Wallet Standard wallet. On devnet only: a **1-tap demo wallet** funded by the PREDICT faucet |
+| Prices | ✅ | **Pyth on-chain push-feed accounts** (PriceUpdateV2) on mainnet-beta (devnet build: both clusters, freshest wins); **staleness is shown** |
+| Market discovery | ✅ | Every account of the pm-AMM program (`getProgramAccounts`). Terms come from, in order: PRE-HEDGE's registry, **on-chain oracle terms** (the `tripwire` wrapper program's `TWWIRE01` accounts: Pyth feed, strike, direction, validated against the market), or the title (labelled "parsed") |
 | Exact quotes | ✅ | Port of PREDICT's official quote helper: accrual-rescaled reserves, 2% fee, price impact, `minOutput`. Unit-tested against the SDK math |
-| Trading | ✅ | Official SDK `ix.swap` plus idempotent YES/NO ATA creation and a compute budget. Flow: **simulate → user signs → send → confirm → verify amounts from the confirmed tx** |
+| Trading | ✅ | Official SDK `ix.swap` plus idempotent YES/NO ATA creation. Flow: **simulate → (mainnet: right-size compute + small priority fee) → user signs → send → confirm by polling with re-broadcast → verify amounts from the confirmed tx**. A $1 mainnet buy simulates cleanly (~656k CU, fee ≈ 0.000045 SOL) |
 | Claims | ✅ | `claim_winnings` for resolved, winning positions |
 | Smart Hedge Engine | ✅ | Deterministic sizing with exact quotes, coverage ratios, basis-risk flags and ranking. Tested |
 | What-If Simulator | ✅ | Price slider, presets, a "doesn't pay" basis-risk override, two-line chart and KPIs |
-| Fee sponsorship | ✅ | Devnet relayer that co-signs **only** as fee/rent payer for pm-AMM swap and claim txs (policy unit-tested) |
-| PRE-HEDGE markets + Pyth resolver | ✅ code / ⏳ needs devnet SOL | `scripts/create-markets.cjs` and `scripts/resolve-markets.cjs` |
+| RPC relay | ✅ | `/api/rpc` forwards an allow-list of read/send methods to the server-side `RPC_URL` (the public mainnet RPC rejects browsers; keeps API keys private) |
+| Fee sponsorship | ✅ devnet only | Relayer that co-signs **only** as fee/rent payer for pm-AMM swap and claim txs (policy unit-tested). Never enabled on mainnet |
+| PRE-HEDGE markets + Pyth resolver | ✅ code, devnet | `scripts/create-markets.cjs` and `scripts/resolve-markets.cjs` (devnet; mainnet markets would need real USDC liquidity) |
 | Perp protocol integration | ❌ (manual) | Positions are **self-declared** and labelled "Manual" everywhere. Never shown as verified |
 
 ---
@@ -53,17 +55,18 @@ How deep the integration goes:
 ```
 Browser (Next.js 16, React 19, Tailwind 4)
  ├─ Wallet Adapter (Phantom/Solflare/Standard) ─┐
- ├─ Devnet demo wallet (localStorage keypair) ──┴─► AppSigner (signTransaction only)
+ ├─ Devnet-only demo wallet (localStorage) ─────┴─► AppSigner (signTransaction only)
  ├─ Smart Hedge Engine  (src/lib/risk/*)        deterministic, unit-tested
  ├─ Exact quote math    (src/lib/pmamm/quote)   port of PREDICT helper
  └─ Tx pipeline         (src/lib/pmamm/trade)   build → simulate → sign → send → confirm → verify
           │                                      ▲
-          │ JSON-RPC (devnet)                    │ optional fee co-signature
+          │ JSON-RPC via /api/rpc relay          │ optional fee co-signature (devnet)
           ▼                                      │
- Solana devnet ── pm-AMM program GV1F…N16y       │
+ Solana mainnet-beta ── pm-AMM program GV1F…N16y │   tripwire oracle wrapper 2sH4…GN5m
           ▲                                      │
 Next.js server routes                            │
- ├─ /api/markets  getProgramAccounts → parse terms → registry merge → Pyth prices (15 s cache)
+ ├─ /api/rpc      allow-listed JSON-RPC relay to RPC_URL (no getProgramAccounts)
+ ├─ /api/markets  getProgramAccounts → registry / on-chain oracle terms / title → Pyth prices (15 s cache)
  └─ /api/sponsor  policy-checked fee/rent co-signer (devnet only) ─┘
 
 Operator scripts (Node, builder keypair — never in the browser)
@@ -78,7 +81,8 @@ Key files:
 - `src/lib/risk/engine.ts`: the Smart Hedge Engine
 - `src/lib/pmamm/quote.ts`: exact pm-AMM quotes
 - `src/lib/pmamm/trade.ts`: transaction construction, simulation, error mapping and verification
-- `src/lib/markets/parse.ts`: title → terms parser, tested on real devnet titles
+- `src/lib/markets/tripwire.ts`: decoder + validation for on-chain oracle terms, tested on live mainnet accounts
+- `src/lib/markets/parse.ts`: title → terms parser, tested on real titles
 - `src/lib/pyth.ts`: on-chain Pyth reader
 - `src/lib/sponsor-policy.ts`: fee-sponsor allow-list
 
@@ -102,7 +106,7 @@ More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/PREDICT-BO
   - stale price
 
 ```bash
-npm test        # 51 tests: perp maths, quotes vs SDK, parser on real titles, hedge table, engine, sponsor policy
+npm test        # 55 tests: perp maths, quotes vs SDK, parser on real titles, oracle terms, hedge table, engine, sponsor policy
 ```
 
 ---
@@ -111,20 +115,22 @@ npm test        # 51 tests: perp maths, quotes vs SDK, parser on real titles, he
 
 ```bash
 npm install
-cp .env.example .env.local   # optional: RPC_URL, NEXT_PUBLIC_RPC_URL, SPONSOR_SECRET_KEY
+cp .env.example .env.local   # set RPC_URL to a mainnet RPC (Helius, Triton, QuickNode…)
 npm run dev                   # http://localhost:3000
 ```
 
-Use Phantom or Solflare in **Devnet** mode (Settings → Developer settings → Testnet mode), or click **Instant demo wallet**. Get mUSDC from the wallet menu ("Get test mUSDC"); it calls the PREDICT faucet.
+Use Phantom or Solflare on **Mainnet** with a little SOL (fees ≈ 0.00005 SOL per trade, plus ~0.002 SOL refundable rent per new outcome-token account) and USDC.
+
+For the devnet test build, set `NEXT_PUBLIC_CLUSTER=devnet`: wallets in Devnet mode, a 1-tap demo wallet, mUSDC from the PREDICT faucet, and optional fee sponsorship.
 
 ### Environment variables
 
 | Variable | Scope | Purpose |
 |---|---|---|
-| `NEXT_PUBLIC_CLUSTER` | public | `devnet` (default). Sponsorship and the faucet are devnet-only |
-| `NEXT_PUBLIC_RPC_URL` | public | Browser RPC. The public devnet RPC rate-limits, so a dedicated RPC is recommended |
-| `NEXT_PUBLIC_MAINNET_RPC_URL` | public | Read-only mainnet RPC for Pyth accounts |
-| `RPC_URL` | server | RPC for `/api/markets` and `/api/sponsor` |
+| `NEXT_PUBLIC_CLUSTER` | public | `mainnet-beta` (default) or `devnet`. The demo wallet, faucet and sponsorship exist only on devnet |
+| `RPC_URL` | server, **secret** | **Strongly recommended on mainnet.** Used by `/api/markets`, `/api/sponsor` and the `/api/rpc` browser relay. The public mainnet RPC rate-limits hard |
+| `NEXT_PUBLIC_RPC_URL` | public | Optional. Browser talks to this directly instead of the relay (the key is visible to everyone) |
+| `NEXT_PUBLIC_MAINNET_RPC_URL` | public | Devnet build only: read-only mainnet RPC for Pyth accounts |
 | `SPONSOR_SECRET_KEY` | server, **secret** | Devnet fee-sponsor keypair (base58 or JSON array). Leave unset to disable |
 | `BUILDER_KEYPAIR` | scripts | Path to the market-creator / resolver keypair (default `.secrets/builder-wallet.json`, gitignored) |
 
@@ -153,9 +159,10 @@ The resolver records the observed price, its `publish_time`, how late it was obs
 ## Honest limitations
 
 - **Perp positions are manual.** No perp protocol integration has shipped yet. Positions are labelled as self-declared everywhere.
-- **The pm-AMM has no oracle.** Every market is resolved by its authority. PRE-HEDGE's markets use a published Pyth rule and an auditable resolver. Third-party markets are labelled "parsed from title".
+- **The pm-AMM has no oracle.** Every market is resolved by its authority. Markets whose authority is the `tripwire` program carry Pyth terms on-chain; that program publishes no IDL, so its layout was decoded from live accounts and cross-checked (strike ±5% around one reference, direction vs. title sign, end time, authority PDA). Whether it settles at the deadline or on a touch is not published and is flagged. PRE-HEDGE's own markets use a published Pyth rule and an auditable resolver. Everything else is labelled "parsed from title".
 - **Pyth push feeds update on deviation/heartbeat**, so BTC and ETH can be hours stale. The UI shows the age, and stale prices are flagged in the engine.
-- **Devnet only.** The same program runs on mainnet with real USDC; PRE-HEDGE does not enable mainnet trading in this build.
+- **Mainnet liquidity is thin.** At the time of writing there are only two live mainnet markets (SOL ±5% by Dec 4 16:00 UTC), each with only about $5–6 of pool value: a $10 order moves the price ~24 points. The engine caps price impact and the trade dialog warns. When no live markets exist, the app says so rather than inventing any.
+- **Real money.** Trades use real USDC and are final. Fees are paid by the user's wallet; there is no sponsorship on mainnet.
 - Prediction-market positions are **not insurance** and can lose 100% of the premium.
 
 ## License

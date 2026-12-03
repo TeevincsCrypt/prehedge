@@ -23,13 +23,15 @@ import {
   getAssociatedTokenAddressSync,
 } from "@solana/spl-token";
 import { PmAmmClient, PM_AMM_ERRORS, mapAnchorError } from "@pm-amm/sdk";
-import { COLLATERAL_MINT, PM_AMM_PROGRAM_ID } from "@/lib/config";
+import { COLLATERAL_MINT, COLLATERAL_SYMBOL, IS_MAINNET, PM_AMM_PROGRAM_ID } from "@/lib/config";
 import type { AppSigner } from "@/components/providers";
 import type { SwapDirection } from "./quote";
 
 export type TxStage = "idle" | "building" | "simulating" | "signing" | "sending" | "confirming" | "verifying" | "done" | "error";
 
 const HEAVY_CU = 1_400_000;
+/** Mainnet priority fee, micro-lamports per compute unit. */
+const PRIORITY_MICROLAMPORTS = 50_000;
 
 function readClient(connection: Connection) {
   return PmAmmClient.readOnly(connection, PM_AMM_PROGRAM_ID, COLLATERAL_MINT);
@@ -50,7 +52,7 @@ export function friendlyError(e: unknown, logs?: string[] | null): string {
   const msg = e instanceof Error ? e.message : String(e);
   if (/User rejected|rejected the request|declined/i.test(msg)) return "You rejected the transaction in your wallet. Nothing was sent.";
   if (/insufficient funds|insufficient lamports/i.test(msg)) return "Not enough SOL to pay network fees and token-account rent.";
-  if (/0x1\b|insufficient funds/i.test(msg) || logs?.some((l) => /insufficient funds/i.test(l))) return "Insufficient mUSDC balance for this trade.";
+  if (/0x1\b|insufficient funds/i.test(msg) || logs?.some((l) => /insufficient funds/i.test(l))) return `Insufficient ${COLLATERAL_SYMBOL} balance for this trade.`;
   if (/blockhash not found|block height exceeded|expired/i.test(msg)) return "The transaction expired before it was confirmed. Nothing was charged; please retry.";
   const custom = msg.match(/custom program error: 0x([0-9a-f]+)/i);
   if (custom) {
@@ -69,6 +71,11 @@ const SELF_PAY_MIN_LAMPORTS = 8_000_000;
  */
 export async function pickFeePayer(connection: Connection, user: PublicKey): Promise<PublicKey | null> {
   const bal = await connection.getBalance(user).catch(() => 0);
+  if (IS_MAINNET) {
+    // No sponsorship with real SOL: the user always pays their own fees and rent.
+    if (bal === 0) throw new Error("Your wallet has no SOL for network fees. Add a little SOL (about 0.01) to trade on mainnet.");
+    return null;
+  }
   if (bal >= SELF_PAY_MIN_LAMPORTS) return null;
   try {
     const r = await fetch("/api/sponsor");
@@ -113,19 +120,61 @@ async function buildAndSend(
     const customHex = JSON.stringify(sim.value.err).match(/"Custom":(\d+)/);
     let msg = anchorLine ?? JSON.stringify(sim.value.err);
     if (customHex) msg = byCode(Number(customHex[1])) ?? msg;
-    if (logs.some((l) => /insufficient (funds|lamports)/i.test(l))) msg = "Insufficient balance (mUSDC or SOL for fees/rent).";
+    if (logs.some((l) => /insufficient (funds|lamports)/i.test(l))) msg = `Insufficient balance (${COLLATERAL_SYMBOL} or SOL for fees/rent).`;
     throw new Error(`Simulation failed — nothing was sent. ${msg}`);
+  }
+
+  if (IS_MAINNET) {
+    // Mainnet: size the compute limit to what the simulation used (+20% headroom) and pay a small
+    // priority fee so the trade lands under congestion. Cost = limit × price ≈ 0.00004 SOL for a swap.
+    const units = Math.min(HEAVY_CU, Math.ceil((sim.value.unitsConsumed ?? HEAVY_CU) * 1.2) + 10_000);
+    const body = ixs.filter((ix) => !ix.programId.equals(ComputeBudgetProgram.programId));
+    tx = new Transaction({ feePayer: feePayer ?? signer.publicKey, blockhash, lastValidBlockHeight }).add(
+      ComputeBudgetProgram.setComputeUnitLimit({ units }),
+      ComputeBudgetProgram.setComputeUnitPrice({ microLamports: PRIORITY_MICROLAMPORTS }),
+      ...body,
+    );
   }
 
   if (feePayer) tx = await sponsorSign(tx);
   onStage("signing");
   const signed = await signer.signTransaction(tx);
   onStage("sending");
-  const signature = await connection.sendRawTransaction(signed.serialize(), { skipPreflight: true, maxRetries: 3 });
+  const wire = signed.serialize();
+  const signature = await connection.sendRawTransaction(wire, { skipPreflight: true, maxRetries: 3 });
   onStage("confirming", { signature });
-  const res = await connection.confirmTransaction({ signature, blockhash, lastValidBlockHeight }, "confirmed");
-  if (res.value.err) throw Object.assign(new Error(`Transaction failed on-chain: ${JSON.stringify(res.value.err)}`), { signature });
+  const err = await confirmByPolling(connection, signature, wire, lastValidBlockHeight);
+  if (err) throw Object.assign(new Error(`Transaction failed on-chain: ${JSON.stringify(err)}`), { signature });
   return signature;
+}
+
+/**
+ * HTTP-only confirmation (works through the /api/rpc relay, which has no websocket): poll the
+ * signature status, re-broadcast the same signed bytes every few seconds (helps under mainnet
+ * congestion; the same signature can only land once), and stop once the blockhash has expired.
+ * Returns the on-chain error, or null on success.
+ */
+async function confirmByPolling(connection: Connection, signature: string, wire: Buffer, lastValidBlockHeight: number): Promise<unknown | null> {
+  const started = Date.now();
+  for (let i = 0; ; i++) {
+    await new Promise((r) => setTimeout(r, 1500));
+    const { value } = await connection.getSignatureStatuses([signature]).catch(() => ({ value: [null] }));
+    const st = value[0];
+    if (st?.err) return st.err;
+    if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) return null;
+    if (i % 4 === 3) {
+      const height = await connection.getBlockHeight("confirmed").catch(() => 0);
+      if (height > lastValidBlockHeight) {
+        // One last look: it may have landed in the final blocks.
+        const last = await connection.getSignatureStatuses([signature], { searchTransactionHistory: true }).catch(() => ({ value: [null] }));
+        if (last.value[0]?.err) return last.value[0].err;
+        if (last.value[0]?.confirmationStatus) return null;
+        throw Object.assign(new Error("block height exceeded"), { signature });
+      }
+      connection.sendRawTransaction(wire, { skipPreflight: true, maxRetries: 0 }).catch(() => {});
+    }
+    if (Date.now() - started > 120_000) throw Object.assign(new Error("Timed out waiting for confirmation. Check the transaction on Solscan before retrying."), { signature });
+  }
 }
 
 export interface VerifiedDeltas {

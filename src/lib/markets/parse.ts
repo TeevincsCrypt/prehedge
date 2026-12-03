@@ -59,7 +59,7 @@ function toNumber(raw: string, suffix?: string): number {
   return suffix.toLowerCase() === "k" ? n * 1_000 : n * 1_000_000;
 }
 
-function detectSettlement(title: string): Settlement {
+export function detectSettlement(title: string): Settlement {
   const t = title.toLowerCase();
   if (/\b(by|before|pass|touch|hit|reach|trade above|trade below|in \d+\s*(h|hr|hrs|hours|d|days)|this week|within)\b/.test(t)) {
     // "closes above ... by" is still a close

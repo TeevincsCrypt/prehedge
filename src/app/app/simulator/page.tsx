@@ -5,6 +5,7 @@ import { AppShell } from "@/components/shell";
 import { AssetMark, Button, Empty, Field, Hint, Input, Notice, Panel, PanelHeader, Pill, Segmented, Skeleton, Td, Th } from "@/components/ui";
 import { PayoffChart, ChartLegend } from "@/components/payoff-chart";
 import { ExampleButton } from "@/components/common";
+import { COLLATERAL_SYMBOL } from "@/lib/config";
 import { PositionForm } from "@/components/position-form";
 import { usePortfolio } from "@/lib/portfolio";
 import { useHydrated } from "@/lib/store";
@@ -226,7 +227,7 @@ export default function SimulatorPage() {
         </div>
       </div>
       <Notice tone="neutral" className="mt-4">
-        Simulation at hedge expiry. Outcome tokens pay 1 mUSDC each if their side wins (digital payout); perp P&L is linear on notional, capped at collateral after liquidation, ignoring funding and fees. Legs with no recorded cost use their current mark value as cost. Prediction-market positions are not insurance and can lose their entire premium.
+        Simulation at hedge expiry. Outcome tokens pay 1 {COLLATERAL_SYMBOL} each if their side wins (digital payout); perp P&L is linear on notional, capped at collateral after liquidation, ignoring funding and fees. Legs with no recorded cost use their current mark value as cost. Prediction-market positions are not insurance and can lose their entire premium.
       </Notice>
     </AppShell>
   );

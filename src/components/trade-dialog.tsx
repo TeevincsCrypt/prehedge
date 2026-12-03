@@ -10,7 +10,8 @@ import { cn, num, pct, price, timeLeft, usd, utcDate, shortAddr } from "@/lib/fo
 import { useSigner } from "@/components/providers";
 import { useBalances, usePrices } from "@/lib/hooks";
 import { useAppStore } from "@/lib/store";
-import { COLLATERAL_SYMBOL, DEFAULT_SLIPPAGE_BPS, MAX_SLIPPAGE_BPS, explorerAccount, explorerTx } from "@/lib/config";
+import { COLLATERAL_SYMBOL, DEFAULT_SLIPPAGE_BPS, IS_MAINNET, MAX_SLIPPAGE_BPS, explorerAccount, explorerTx } from "@/lib/config";
+import { TermsPill } from "@/components/common";
 import { marketState, minOutput, quoteSwap, type MarketSnapshot, type SwapQuote } from "@/lib/pmamm/quote";
 import { executeSwap, fetchFreshMarket, friendlyError, outcomeMintFor, verifyDeltas, type TxStage } from "@/lib/pmamm/trade";
 import type { HedgeMarket } from "@/lib/risk/engine";
@@ -285,10 +286,10 @@ export function TradeDialog({
 
           <div className="rounded-[14px] border border-line bg-panel-2 p-3.5">
             <div className="mb-1 flex items-center gap-1.5 text-[12px] font-semibold text-ink">
-              Resolution terms {market.termsSource === "prehedge" ? <Pill tone="gain">Published Pyth rule</Pill> : <Pill tone="warn">Parsed from title</Pill>}
+              Resolution terms <TermsPill source={market.termsSource} long />
             </div>
             <p className="text-[12px] leading-relaxed text-ink-2">
-              {market.termsSource === "prehedge"
+              {market.termsSource !== "parsed"
                 ? market.resolutionRule
                 : `Third-party market. PRE-HEDGE parsed “${market.direction} ${price(market.strike, market.asset)}” from the title. The pm-AMM has no oracle: the creator (${shortAddr(market.authority)}) resolves it manually after expiry, so check the title's wording (touch vs. close) before relying on it.`}
             </p>
@@ -346,11 +347,17 @@ export function TradeDialog({
             </div>
           )}
 
-          {side && suggested && !protective && <Notice tone="warn" icon={AlertTriangle}>This side pays when your position is already winning — it adds exposure rather than protection.</Notice>}
+          {quote && quote.priceImpact > 0.1 && (
+            <Notice tone="warn" icon={AlertTriangle}>
+              Thin market: this order moves the {side.toUpperCase()} price by {(quote.priceImpact * 100).toFixed(1)} points (pool ≈ {usd(market.poolValueUsd, { decimals: 0 })}). You pay an average of {num(quote.avgPrice, 3)} per token. A smaller amount gets a better price.
+            </Notice>
+          )}
+
+          {side && suggested && !protective &&<Notice tone="warn" icon={AlertTriangle}>This side pays when your position is already winning — it adds exposure rather than protection.</Notice>}
 
           <label className="flex cursor-pointer gap-2.5 rounded-[12px] bg-panel-2 p-3 text-[12px] leading-relaxed text-ink-2">
             <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} className="mt-0.5 accent-[var(--brand)]" disabled={busy} />
-            <span>I understand this is a prediction-market position, not insurance. It pays only if the market resolves {side.toUpperCase()}, and I can lose the entire {amountValid ? usd(amt) : "amount"}.</span>
+            <span>I understand this is a prediction-market position, not insurance. It pays only if the market resolves {side.toUpperCase()}, and I can lose the entire {amountValid ? usd(amt) : "amount"}{IS_MAINNET ? " of real USDC. Mainnet transactions are final" : ""}.</span>
           </label>
 
           {stage !== "idle" && (
@@ -374,7 +381,7 @@ export function TradeDialog({
           )}
 
           {!signer ? (
-            <Notice tone="brand">Connect a wallet (or the 1-tap demo wallet) to trade.</Notice>
+            <Notice tone="brand">{IS_MAINNET ? "Connect Phantom or Solflare (on Mainnet) to trade." : "Connect a wallet (or the 1-tap demo wallet) to trade."}</Notice>
           ) : stage === "done" ? (
             <Button className="w-full" variant="secondary" onClick={() => onOpenChange(false)}>
               <ShieldCheck className="h-4 w-4" /> Done

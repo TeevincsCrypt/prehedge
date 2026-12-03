@@ -33,7 +33,7 @@ export interface HedgeMarket {
   inclusive: boolean;
   settlement: Settlement;
   /** "prehedge": terms published in PRE-HEDGE's registry with a Pyth rule. "parsed": inferred from the title. */
-  termsSource: "prehedge" | "parsed";
+  termsSource: "prehedge" | "oracle" | "parsed";
   resolutionRule?: string;
   authority: string;
   endTs: number;
@@ -227,7 +227,10 @@ export function recommend(p: PerpPosition, markets: HedgeMarket[], opts: EngineO
       flags.push({
         code: "touch",
         level: "warn",
-        text: "Title suggests a 'touch/by' condition; payout depends on how the creator resolves intra-period moves.",
+        text:
+          m.termsSource === "oracle"
+            ? "Title says 'by' the deadline: the market may pay on a touch of the strike before expiry rather than on the closing price. The program does not publish which."
+            : "Title suggests a 'touch/by' condition; payout depends on how the creator resolves intra-period moves.",
       });
     if (m.settlement === "unspecified")
       flags.push({ code: "unspecified", level: "warn", text: "Title does not say whether settlement is at expiry or on touch." });
@@ -236,6 +239,12 @@ export function recommend(p: PerpPosition, markets: HedgeMarket[], opts: EngineO
         code: "resolver",
         level: "warn",
         text: `Third-party market: terms parsed from the title; resolved manually by its creator (${m.authority.slice(0, 4)}…${m.authority.slice(-4)}).`,
+      });
+    else if (m.termsSource === "oracle")
+      flags.push({
+        code: "oracle-terms",
+        level: "info",
+        text: m.resolutionRule ?? "Strike, direction and Pyth feed are stored on-chain by the market's oracle program.",
       });
     else
       flags.push({
@@ -284,7 +293,7 @@ export function recommend(p: PerpPosition, markets: HedgeMarket[], opts: EngineO
     const multiple = cost > 0 ? tokens / cost : 0;
     const efficiencyScore = clamp((multiple - 1) / 9, 0, 1) * 20;
     const proximityScore = (1 - clamp(adverseGap / 0.25, 0, 1)) * 20;
-    const termsScore = m.termsSource === "prehedge" ? 15 : m.settlement === "at-expiry" ? 8 : 3;
+    const termsScore = m.termsSource === "prehedge" ? 15 : m.termsSource === "oracle" ? 11 : m.settlement === "at-expiry" ? 8 : 3;
     const penalties = flags.reduce((s, f) => s + (f.level === "risk" ? 10 : f.code === "expiry-early" ? 8 : f.code === "expiry-late" ? 6 : f.code === "liquidity" ? 6 : f.code === "itm" ? 10 : f.code === "touch" || f.code === "unspecified" ? 4 : 0), 0);
     const undersizedPenalty = want > 0 ? (1 - sizingFill) * 15 : 0;
     const score = clamp(Math.round(coverageScore + efficiencyScore + proximityScore + termsScore - penalties - undersizedPenalty), 0, 100);

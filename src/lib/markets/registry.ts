@@ -5,6 +5,7 @@
  */
 import registryJson from "../../../data/prehedge-markets.json";
 import type { Asset, Direction } from "./parse";
+import { CLUSTER } from "@/lib/config";
 
 export interface RegistryMarket {
   marketPda: string;
@@ -39,4 +40,5 @@ interface Registry {
 
 export const REGISTRY = registryJson as Registry;
 
-export const registryByPda = new Map(REGISTRY.markets.map((m) => [m.marketPda, m]));
+/** Registry entries only apply to the cluster they were created on. */
+export const registryByPda = new Map(REGISTRY.cluster === CLUSTER ? REGISTRY.markets.map((m) => [m.marketPda, m]) : []);

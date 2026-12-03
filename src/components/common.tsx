@@ -4,6 +4,13 @@ import { usePortfolio } from "@/lib/portfolio";
 import { useAppStore } from "@/lib/store";
 import { cn } from "@/lib/format";
 
+/** How a market's resolution terms are known: PRE-HEDGE registry, on-chain oracle program, or title parsing. */
+export function TermsPill({ source, long }: { source: "prehedge" | "oracle" | "parsed"; long?: boolean }) {
+  if (source === "prehedge") return <Pill tone="gain">{long ? "Published Pyth rule" : "Pyth rule"}</Pill>;
+  if (source === "oracle") return <Pill tone="gain">{long ? "On-chain oracle terms" : "On-chain terms"}</Pill>;
+  return <Pill tone="warn">{long ? "Parsed from title" : "Parsed"}</Pill>;
+}
+
 export function StatusPill({ status }: { status: "submitted" | "confirmed" | "failed" }) {
   return <Pill tone={status === "confirmed" ? "gain" : status === "failed" ? "loss" : "violet"} dot>{status === "confirmed" ? "Confirmed" : status === "failed" ? "Failed" : "Pending"}</Pill>;
 }

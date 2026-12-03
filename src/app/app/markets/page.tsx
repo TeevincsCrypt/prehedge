@@ -8,7 +8,8 @@ import { TradeDialog } from "@/components/trade-dialog";
 import { useHedgeMarkets, usePrices } from "@/lib/hooks";
 import { useAppStore } from "@/lib/store";
 import { cn, price, timeLeft, usd, utcDate, ago } from "@/lib/format";
-import { explorerAccount } from "@/lib/config";
+import { COLLATERAL_SYMBOL, NETWORK_LABEL, explorerAccount } from "@/lib/config";
+import { TermsPill } from "@/components/common";
 import type { HedgeMarket } from "@/lib/risk/engine";
 import { protectiveSide } from "@/lib/risk/hedge";
 import { marketState } from "@/lib/pmamm/quote";
@@ -49,7 +50,7 @@ function MarketsInner() {
       if (exp === "24h" && left > 86400) return false;
       if (exp === "7d" && (left <= 86400 || left > 7 * 86400)) return false;
       if (exp === "long" && left <= 7 * 86400) return false;
-      if (terms === "prehedge" && m.termsSource !== "prehedge") return false;
+      if (terms === "prehedge" && m.termsSource === "parsed") return false;
       if (terms === "expiry" && m.settlement !== "at-expiry") return false;
       if (prob === "mid" && (m.yesPrice < 0.2 || m.yesPrice > 0.8)) return false;
       if (prob === "tail" && m.yesPrice >= 0.2 && m.yesPrice <= 0.8) return false;
@@ -59,14 +60,15 @@ function MarketsInner() {
     out.sort((a, b) =>
       sort === "liquidity" ? b.poolValueUsd - a.poolValueUsd : sort === "strike" ? a.strike - b.strike : a.endTs - b.endTs,
     );
-    // PRE-HEDGE markets first within the chosen sort
-    return out.sort((a, b) => (a.termsSource === b.termsSource ? 0 : a.termsSource === "prehedge" ? -1 : 1));
+    // Markets with verifiable terms first (PRE-HEDGE registry, then on-chain oracle terms) within the chosen sort
+    const rank = { prehedge: 0, oracle: 1, parsed: 2 } as const;
+    return out.sort((a, b) => rank[a.termsSource] - rank[b.termsSource]);
   }, [hedge, asset, q, dir, exp, terms, prob, liq, sort, now]);
 
   return (
     <AppShell
       title="Hedge Markets"
-      subtitle={data ? `${hedge.length} live price-threshold markets parsed from ${data.liveMarkets} live of ${data.totalMarkets.toLocaleString()} pm-AMM markets · updated ${ago(data.fetchedAt)}` : "Live PREDICT pm-AMM markets on Solana"}
+      subtitle={data ? `${hedge.length} live price-threshold markets found in ${data.liveMarkets} live of ${data.totalMarkets.toLocaleString()} pm-AMM markets · updated ${ago(data.fetchedAt)}` : "Live PREDICT pm-AMM markets on Solana"}
       actions={
         <Button variant="secondary" onClick={() => refetch()} loading={isFetching} className="hidden sm:inline-flex" aria-label="Refresh markets">
           <RefreshCw className="h-4 w-4" />
@@ -86,7 +88,7 @@ function MarketsInner() {
           <Segmented size="sm" value={exp} onChange={setExp} options={[{ value: "all", label: "Any expiry" }, { value: "24h", label: "≤ 24h" }, { value: "7d", label: "1–7d" }, { value: "long", label: "> 7d" }]} />
           <Segmented size="sm" value={prob} onChange={setProb} options={[{ value: "any", label: "Any prob." }, { value: "mid", label: "20–80%" }, { value: "tail", label: "Tails" }]} />
           <Segmented size="sm" value={liq} onChange={setLiq} options={[{ value: "0", label: "Any liq." }, { value: "25", label: "≥ $25" }, { value: "100", label: "≥ $100" }]} />
-          <Segmented size="sm" value={terms} onChange={setTerms} options={[{ value: "all", label: "All terms" }, { value: "expiry", label: "At-expiry" }, { value: "prehedge", label: "Pyth rule" }]} />
+          <Segmented size="sm" value={terms} onChange={setTerms} options={[{ value: "all", label: "All terms" }, { value: "expiry", label: "At-expiry" }, { value: "prehedge", label: "Verifiable terms" }]} />
           <div className="ml-auto flex items-center gap-1.5 text-[12px] text-ink-3">
             Sort
             <Segmented size="sm" value={sort} onChange={setSort} options={[{ value: "expiry", label: "Expiry" }, { value: "liquidity", label: "Liquidity" }, { value: "strike", label: "Strike" }]} />
@@ -95,7 +97,7 @@ function MarketsInner() {
       </Panel>
 
       <Notice tone="neutral" className="mt-3">
-        Every market below is a live account of the PREDICT pm-AMM program on Solana devnet. Markets marked <b>Pyth rule</b> were created by PRE-HEDGE with published settlement terms; all others are third-party markets whose terms were <b>parsed from the title</b> and are resolved manually by their creators.
+        Every market below is a live account of the PREDICT pm-AMM program on {NETWORK_LABEL}. <b>On-chain terms</b>: the strike, direction and Pyth feed are stored on-chain by the oracle program that controls the market. <b>Pyth rule</b>: created by PRE-HEDGE with published settlement terms. <b>Parsed</b>: third-party markets whose terms were read from the title and that are resolved manually by their creators.
       </Notice>
 
       <Panel className="mt-3 overflow-hidden">
@@ -115,7 +117,7 @@ function MarketsInner() {
                   <Th>Expiry</Th>
                   <Th className="text-right">YES</Th>
                   <Th className="text-right">NO</Th>
-                  <Th className="text-right"><span className="inline-flex items-center gap-1">Liquidity <Hint text="Pool value V = L_eff·φ(Φ⁻¹(P)) in mUSDC, accrued to now. Liquidity decays toward expiry by design (L_eff = L₀√(T−t))." /></span></Th>
+                  <Th className="text-right"><span className="inline-flex items-center gap-1">Liquidity <Hint text={`Pool value V = L_eff·φ(Φ⁻¹(P)) in ${COLLATERAL_SYMBOL}, accrued to now. Liquidity decays toward expiry by design (L_eff = L₀√(T−t)).`} /></span></Th>
                   <Th>Terms</Th>
                   <Th />
                 </tr>
@@ -151,7 +153,7 @@ function MarketsInner() {
                       <Td className="text-right num">{usd(m.poolValueUsd, { decimals: 0 })}</Td>
                       <Td>
                         <div className="flex flex-col items-start gap-1">
-                          {m.termsSource === "prehedge" ? <Pill tone="gain">Pyth rule</Pill> : <Pill tone="warn">Parsed</Pill>}
+                          <TermsPill source={m.termsSource} />
                           <span className="text-[11px] text-ink-3">{m.settlement === "at-expiry" ? "at expiry" : m.settlement === "touch" ? "touch / by" : "unspecified"}</span>
                         </div>
                       </Td>

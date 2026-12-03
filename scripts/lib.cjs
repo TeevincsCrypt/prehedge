@@ -8,7 +8,8 @@ const { PmAmmClient } = require("@pm-amm/sdk");
 
 const PROGRAM_ID = new PublicKey("GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y");
 const USDC_MINT = new PublicKey("3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ"); // devnet mUSDC
-const RPC = process.env.RPC_URL || "https://api.devnet.solana.com";
+// Devnet only (mUSDC mint above). Deliberately NOT RPC_URL, which points at mainnet in the app.
+const RPC = process.env.DEVNET_RPC_URL || "https://api.devnet.solana.com";
 const MAINNET_RPC = process.env.MAINNET_RPC_URL || "https://api.mainnet-beta.solana.com";
 const FAUCET = "https://pm-amm-devnet.vercel.app/api/faucet";
 const REGISTRY = path.join(__dirname, "..", "data", "prehedge-markets.json");

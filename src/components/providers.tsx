@@ -7,7 +7,7 @@ import { PhantomWalletAdapter } from "@solana/wallet-adapter-phantom";
 import { SolflareWalletAdapter } from "@solana/wallet-adapter-solflare";
 import { Keypair, PublicKey, Transaction, VersionedTransaction } from "@solana/web3.js";
 import bs58 from "bs58";
-import { CLUSTER, PM_AMM_FAUCET_URL, RPC_URL } from "@/lib/config";
+import { CLUSTER, PM_AMM_FAUCET_URL, browserRpcEndpoint } from "@/lib/config";
 import { TooltipProvider } from "@/components/ui";
 import { useAppStore } from "@/lib/store";
 import "@solana/wallet-adapter-react-ui/styles.css";
@@ -176,9 +176,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
       }),
   );
   const wallets = React.useMemo(() => [new PhantomWalletAdapter(), new SolflareWalletAdapter()], []);
+  const [endpoint] = React.useState(browserRpcEndpoint);
   return (
     <QueryClientProvider client={qc}>
-      <ConnectionProvider endpoint={RPC_URL} config={{ commitment: "confirmed" }}>
+      <ConnectionProvider endpoint={endpoint} config={{ commitment: "confirmed" }}>
         <WalletProvider wallets={wallets} autoConnect>
           <WalletModalProvider>
             <SignerProvider>

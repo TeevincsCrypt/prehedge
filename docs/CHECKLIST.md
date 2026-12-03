@@ -33,8 +33,18 @@ Legend: ✅ done & verified · 🟡 done, awaiting external dependency · ⬜ no
 - ✅ Responsive (mobile drawer, stacked layouts), loading, empty and error states, tooltips
 - ✅ Light "operator console" design per the reference; top-bar navigation (no sidebar), mobile drop-down menu
 
+## Phase 5b: mainnet
+- ✅ Mainnet-beta is the default cluster (real USDC); devnet kept behind `NEXT_PUBLIC_CLUSTER=devnet`
+- ✅ Demo wallet, faucet and fee sponsorship disabled on mainnet
+- ✅ `/api/rpc` relay (public mainnet RPC returns 403 to browsers); allow-listed methods, rate-limited
+- ✅ HTTP-polling confirmation with re-broadcast (no websocket needed); priority fee + right-sized compute on mainnet
+- ✅ On-chain oracle terms for `tripwire` markets (decoded, validated, unit-tested on live accounts)
+- ✅ Mainnet $1 buy simulated end to end through the relay (no funds moved)
+- ⬜ First real mainnet trade from the UI (needs a wallet with USDC + SOL)
+- ⬜ More mainnet liquidity: only 2 live markets (~$5–6 pool value each) as of Dec 3
+
 ## Phase 6: testing
-- ✅ 51 unit tests (`npm test`)
+- ✅ 55 unit tests (`npm test`)
 - ✅ Production builds (webpack + Turbopack)
 - ✅ Headless-browser smoke tests of every page (no console errors)
 - 🟡 Real devnet trade via UI (see above)

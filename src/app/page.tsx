@@ -19,6 +19,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Logo } from "@/components/shell";
+import { IS_MAINNET, NETWORK_LABEL } from "@/lib/config";
 import { AssetMark, Button, Panel, Pill } from "@/components/ui";
 import { PayoffChart } from "@/components/payoff-chart";
 import { useHedgeMarkets, useMarkets, usePrices } from "@/lib/hooks";
@@ -82,7 +83,7 @@ function Hero() {
       <div aria-hidden className="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-brand/10 blur-3xl" />
       <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-[1.02fr_1fr] lg:pt-20">
         <div>
-          <Pill tone="brand" className="mb-5"><span className="ph-live-dot h-1.5 w-1.5 rounded-full bg-brand" /> Live on Solana devnet · PREDICT pm-AMM</Pill>
+          <Pill tone="brand" className="mb-5"><span className="ph-live-dot h-1.5 w-1.5 rounded-full bg-brand" /> Live on {NETWORK_LABEL} · PREDICT pm-AMM</Pill>
           <h1 className="text-[44px] font-semibold leading-[1.02] tracking-[-0.035em] text-ink sm:text-[60px]">
             Trade the upside.
             <br />
@@ -98,7 +99,7 @@ function Hero() {
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12.5px] text-ink-3">
             <span className="flex items-center gap-1.5"><BadgeCheck className="h-4 w-4 text-gain" /> Real pm-AMM trades, signed by you</span>
             <span className="flex items-center gap-1.5"><Activity className="h-4 w-4 text-brand" /> Pyth prices read on-chain</span>
-            <span className="flex items-center gap-1.5"><Zap className="h-4 w-4 text-violet" /> 1-tap demo wallet</span>
+            <span className="flex items-center gap-1.5"><Zap className="h-4 w-4 text-violet" /> {IS_MAINNET ? "Real USDC, your own wallet" : "1-tap demo wallet"}</span>
           </div>
         </div>
         <HeroPreview />
@@ -335,7 +336,7 @@ function RiskSection() {
   const items = [
     { t: "Not insurance", b: "An outcome token pays 1 USDC only if its side wins. If it doesn't, you lose the full premium. PRE-HEDGE shows the cost, payout and max loss before every trade." },
     { t: "Basis risk is explicit", b: "Different expiry, touch vs. close wording, resolver decisions and liquidity can make a hedge miss. The engine flags each one and the simulator lets you force a “doesn't pay” outcome." },
-    { t: "Resolution follows the market's rules", b: "The pm-AMM has no oracle: each market's authority resolves it. PRE-HEDGE's own markets publish a Pyth rule; third-party terms are labelled as parsed from the title." },
+    { t: "Resolution follows the market's rules", b: "The pm-AMM itself has no oracle: each market's authority resolves it. When that authority is an oracle program that stores Pyth terms on-chain, PRE-HEDGE reads and shows them; PRE-HEDGE's own markets publish a Pyth rule; anything else is labelled as parsed from the title." },
     { t: "Manual positions are labelled manual", b: "Perp positions are self-declared today and never shown as verified on-chain." },
   ];
   return (
@@ -360,7 +361,7 @@ function Cta() {
         <div aria-hidden className="absolute -left-20 -top-24 h-72 w-72 rounded-full bg-white/10" />
         <div aria-hidden className="absolute -bottom-28 -right-10 h-80 w-80 rounded-full bg-white/10" />
         <h2 className="relative text-[32px] font-semibold tracking-[-0.03em] sm:text-[42px]">Keep the position. Add the protection.</h2>
-        <p className="relative mx-auto mt-3 max-w-[560px] text-[15px] text-white/85">Connect Phantom or Solflare on devnet — or start instantly with a funded demo wallet. Every trade is a real pm-AMM transaction you sign.</p>
+        <p className="relative mx-auto mt-3 max-w-[560px] text-[15px] text-white/85">{IS_MAINNET ? "Connect Phantom or Solflare on Solana mainnet. Every trade is a real pm-AMM transaction in USDC that you review and sign." : "Connect Phantom or Solflare on devnet — or start instantly with a funded demo wallet. Every trade is a real pm-AMM transaction you sign."}</p>
         <div className="relative mt-7 flex flex-wrap justify-center gap-3">
           <Link href="/app"><Button size="lg" variant="dark">Launch PRE-HEDGE <ArrowRight className="h-4 w-4" /></Button></Link>
           <Link href="/app/simulator"><Button size="lg" variant="ghost" className="border border-white/50 bg-white/15 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-md hover:bg-white/25 hover:text-white">Open the simulator</Button></Link>
@@ -375,7 +376,11 @@ function Footer() {
     <footer className="border-t border-line">
       <div className="mx-auto flex max-w-[1200px] flex-col gap-3 px-4 py-8 text-[12.5px] text-ink-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <Logo />
-        <p className="max-w-[640px]">Devnet build for the Solana Perps &amp; Prediction Markets Hackathon. Test tokens (mUSDC) have no value. Prediction-market positions can lose 100% of the premium. Not financial advice.</p>
+        <p className="max-w-[640px]">
+          Built for the Solana Perps &amp; Prediction Markets Hackathon.{" "}
+          {IS_MAINNET ? "Runs on Solana mainnet with real USDC: only trade what you can afford to lose." : "Devnet build: test tokens (mUSDC) have no value."} Prediction-market
+          positions can lose 100% of the premium. Unaudited hackathon software. Not financial advice.
+        </p>
       </div>
     </footer>
   );

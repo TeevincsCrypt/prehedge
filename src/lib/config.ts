@@ -9,8 +9,10 @@ export const PM_AMM_PROGRAM_ID = new PublicKey("GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3G
 
 export type Cluster = "devnet" | "mainnet-beta";
 
-export const CLUSTER: Cluster =
-  process.env.NEXT_PUBLIC_CLUSTER === "mainnet-beta" ? "mainnet-beta" : "devnet";
+/** Mainnet-beta by default (real USDC). Set NEXT_PUBLIC_CLUSTER=devnet for the test deployment. */
+export const CLUSTER: Cluster = process.env.NEXT_PUBLIC_CLUSTER === "devnet" ? "devnet" : "mainnet-beta";
+export const IS_MAINNET = CLUSTER === "mainnet-beta";
+export const NETWORK_LABEL = IS_MAINNET ? "Solana mainnet" : "Solana devnet";
 
 export const COLLATERAL = {
   devnet: {
@@ -37,6 +39,17 @@ export const PUBLIC_RPC: Record<Cluster, string> = {
 };
 
 export const RPC_URL = process.env.NEXT_PUBLIC_RPC_URL || PUBLIC_RPC[CLUSTER];
+
+/**
+ * RPC endpoint for the browser. Solana's public mainnet RPC rejects browser requests (403), so on
+ * mainnet the browser talks to this app's /api/rpc relay, which forwards to the server-only
+ * RPC_URL (keeping any API key private). A NEXT_PUBLIC_RPC_URL, if set, is used directly.
+ */
+export function browserRpcEndpoint(): string {
+  if (process.env.NEXT_PUBLIC_RPC_URL) return process.env.NEXT_PUBLIC_RPC_URL;
+  if (!IS_MAINNET) return PUBLIC_RPC[CLUSTER];
+  return typeof window === "undefined" ? "http://localhost:3000/api/rpc" : `${window.location.origin}/api/rpc`;
+}
 export const MAINNET_READ_RPC = process.env.NEXT_PUBLIC_MAINNET_RPC_URL || PUBLIC_RPC["mainnet-beta"];
 
 /** Devnet faucet run by the pm-AMM team (1,000 mUSDC per wallet per hour, CORS enabled). */

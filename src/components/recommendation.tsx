@@ -2,6 +2,7 @@
 import * as React from "react";
 import { AlertTriangle, ChevronDown, Info, ShieldAlert } from "lucide-react";
 import { AssetMark, Button, Pill } from "@/components/ui";
+import { TermsPill } from "@/components/common";
 import { cn, num, pct, price, timeLeft, usd } from "@/lib/format";
 import type { Recommendation } from "@/lib/risk/engine";
 import type { PerpPosition } from "@/lib/risk/perp";
@@ -20,7 +21,7 @@ export function RecCard({ rec, position, onHedge, compact }: { rec: Recommendati
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <Pill tone="brand">Buy {rec.side.toUpperCase()}</Pill>
-            {m.termsSource === "prehedge" ? <Pill tone="gain">Pyth terms</Pill> : <Pill tone="warn">Parsed terms</Pill>}
+            <TermsPill source={m.termsSource} />
             <Pill>{timeLeft(m.endTs)}</Pill>
             {!compact && <span className="text-[11.5px] text-ink-3">for your {position.asset} {position.side.toUpperCase()} {usd(position.sizeUsd, { decimals: 0 })}</span>}
           </div>

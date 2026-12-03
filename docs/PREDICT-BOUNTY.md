@@ -32,7 +32,7 @@ Without the pm-AMM there is no product.
 
 ## Traction
 
-All traction is real on-chain activity: devnet pm-AMM swaps signed by users of the deployed app. It is visible in the **Activity** page and on Solscan. We do not fabricate users, volume or fees. Fees are the protocol's 2% on the USDC leg, split DAO/creator. As creator of its own hedge markets, PRE-HEDGE earns the creator half, which is a direct business model.
+All traction is real on-chain activity: mainnet pm-AMM swaps in USDC signed by users of the deployed app. It is visible in the **Activity** page and on Solscan. We do not fabricate users, volume or fees. Fees are the protocol's 2% on the USDC leg, split DAO/creator. As creator of its own hedge markets, PRE-HEDGE earns the creator half, which is a direct business model.
 
 ## Business model
 

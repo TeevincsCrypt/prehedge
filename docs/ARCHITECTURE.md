@@ -4,7 +4,7 @@
 
 | Function | Source | Notes |
 |---|---|---|
-| Spot price (display, engine, simulator) | Pyth push-feed accounts (PriceUpdateV2) on devnet **and** mainnet-beta; freshest wins | Hermes HTTP now requires an API key, so we read on-chain. The feed id inside the account is checked. Age is shown; > 15 min is "stale" |
+| Spot price (display, engine, simulator) | Pyth push-feed accounts (PriceUpdateV2) on mainnet-beta (devnet build: both clusters, freshest wins) | Hermes HTTP now requires an API key, so we read on-chain. The feed id inside the account is checked. Age is shown; > 15 min is "stale" |
 | Market list and state | pm-AMM program accounts via RPC | Server cache of 15 s; the last good snapshot is served on RPC failure, with its `fetchedAt` |
 | Quote at trade time | **Fresh** `fetchMarket` right before quoting; refreshed every 10 s while the dialog is open | Never trades on a cached quote |
 | Trade result | Pre/post token balances from the confirmed transaction | "Verified" amounts in Activity |
@@ -20,7 +20,8 @@ A display price feed is **not** assumed to resolve markets. Resolution follows e
    - `ComputeBudget(1.4M CU)`
    - idempotent ATA creation for USDC, YES and NO (`ix.swap` needs both outcome ATAs)
    - `client.ix.swap({ amountIn, minOutput, creatorAuthority })`
-2. **Fee payer:** the user. If the user has under 0.008 SOL, the devnet sponsor pays instead (policy-checked server-side, and the returned message is compared byte-for-byte).
+2. **Fee payer:** the user. On mainnet the user always pays; after simulation the compute limit is set to 1.2× the units used and a 50,000 µlamport/CU priority fee is added (≈ 0.00004 SOL per swap). On devnet, if the user has under 0.008 SOL, the sponsor pays instead (policy-checked server-side, and the returned message is compared byte-for-byte).
+   Confirmation polls `getSignatureStatuses` and re-broadcasts the signed bytes until the blockhash expires, so it works through the HTTP-only `/api/rpc` relay.
 3. **Simulate:** failures are mapped to readable errors before anything is signed.
 4. **Sign:** the user's wallet signs. A per-dialog in-flight lock blocks duplicate submissions.
 5. **Send and confirm** with blockhash + `lastValidBlockHeight`. On-chain errors are surfaced.

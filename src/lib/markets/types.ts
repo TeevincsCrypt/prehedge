@@ -19,8 +19,10 @@ export interface MarketDTO {
   yesPrice: number;
   poolValueUsd: number;
   terms: ParsedTerms | null;
-  termsSource: "prehedge" | "parsed";
+  /** prehedge = PRE-HEDGE registry; oracle = terms stored on-chain by an oracle wrapper program; parsed = from the title only. */
+  termsSource: "prehedge" | "oracle" | "parsed";
   resolutionRule?: string;
+  oracle?: { program: string; termsAccount: string; priceAccount: string; feedId: string };
   registry?: { oracleAccount: string; createTx: string; resolution: RegistryMarket["resolution"] };
 }
 

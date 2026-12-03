@@ -26,7 +26,7 @@ import { cn, price, shortAddr, ago } from "@/lib/format";
 import { requestFaucet, useSigner } from "@/components/providers";
 import { useBalances, useNetworkCheck, usePrices } from "@/lib/hooks";
 import { Button, Dialog, Notice, Pill } from "@/components/ui";
-import { CLUSTER, COLLATERAL_SYMBOL } from "@/lib/config";
+import { CLUSTER, COLLATERAL_SYMBOL, IS_MAINNET } from "@/lib/config";
 import { useAppStore } from "@/lib/store";
 
 export const NAV = [
@@ -211,7 +211,7 @@ export function ConnectDialog({ open, onOpenChange }: { open: boolean; onOpenCha
           <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/70 shadow-[inset_0_1px_0_#fff]"><Wallet className="h-5 w-5 text-ink-2" /></span>
           <span className="min-w-0">
             <span className="block text-[14px] font-semibold text-ink">Browser wallet</span>
-            <span className="block text-[12px] text-ink-3">Phantom, Solflare or any Wallet Standard wallet. Switch it to Devnet.</span>
+            <span className="block text-[12px] text-ink-3">Phantom, Solflare or any Wallet Standard wallet. Make sure it is set to {IS_MAINNET ? "Mainnet" : "Devnet"}.</span>
           </span>
         </button>
         {CLUSTER === "devnet" && (
@@ -230,7 +230,8 @@ export function ConnectDialog({ open, onOpenChange }: { open: boolean; onOpenCha
           </button>
         )}
         <Notice tone="neutral">
-          PRE-HEDGE never sees your private keys and never signs without your approval. The demo wallet keeps a devnet-only key in this browser&apos;s storage.
+          PRE-HEDGE never sees your private keys and never signs without your approval.
+          {IS_MAINNET ? " Trades use real USDC on Solana mainnet." : " The demo wallet keeps a devnet-only key in this browser\u2019s storage."}
         </Notice>
       </div>
     </Dialog>
@@ -292,7 +293,7 @@ function WalletButton() {
                 </div>
               </div>
               {bal.data && bal.data.sol < 0.005 && (
-                <Notice tone="warn" className="mt-2">Low SOL: fees and token-account rent are sponsored on devnet when available; otherwise you need ~0.003 SOL per new market.</Notice>
+                <Notice tone="warn" className="mt-2">{IS_MAINNET ? "Low SOL: you need a little SOL for network fees, plus ~0.002 SOL of refundable rent for each new outcome-token account." : "Low SOL: fees and token-account rent are sponsored on devnet when available; otherwise you need ~0.003 SOL per new market."}</Notice>
               )}
             </div>
             <div className="my-1 h-px bg-line" />

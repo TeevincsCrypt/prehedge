@@ -4,8 +4,9 @@ import { PmAmmClient } from "@pm-amm/sdk";
 import { i80f48ToNumber, poolValue } from "@pm-amm/sdk/math";
 import { COLLATERAL_MINT, MARKET_ACCOUNT_SIZE, PM_AMM_PROGRAM_ID, PUBLIC_RPC, CLUSTER, MAINNET_READ_RPC } from "@/lib/config";
 import { marketState, type MarketSnapshot } from "@/lib/pmamm/quote";
-import { parseMarketTitle } from "./parse";
+import { detectSettlement, parseMarketTitle, type ParsedTerms } from "./parse";
 import { registryByPda } from "./registry";
+import { decodeTripwire, impliedReference, tripwireMismatch, TRIPWIRE_ACCOUNT_SIZE, TRIPWIRE_PROGRAM_ID, type TripwireTerms } from "./tripwire";
 import type { MarketDTO, MarketsResponse } from "./types";
 import { readPythPrices } from "@/lib/pyth";
 
@@ -19,10 +20,29 @@ function decodeName(bytes: number[]): string {
   return Buffer.from(bytes).toString("utf8").replace(/\0+$/g, "").replace(/\0/g, "").trim();
 }
 
+/** Tripwire oracle terms keyed by pm-AMM market. Missing program / RPC error => empty (markets fall back to parsing). */
+async function loadTripwire(conn: Connection): Promise<Map<string, TripwireTerms>> {
+  const out = new Map<string, TripwireTerms>();
+  try {
+    const accs = await conn.getProgramAccounts(TRIPWIRE_PROGRAM_ID, { filters: [{ dataSize: TRIPWIRE_ACCOUNT_SIZE }] });
+    for (const { pubkey, account } of accs) {
+      const t = decodeTripwire(pubkey.toBase58(), account.data);
+      if (t) out.set(t.market, t);
+    }
+  } catch {
+    /* treat as no tripwire markets */
+  }
+  return out;
+}
+
+function fmtUsd(n: number): string {
+  return `$${n.toLocaleString("en-US", { maximumFractionDigits: n < 1000 ? 4 : 0 })}`;
+}
+
 async function load(): Promise<MarketsResponse> {
   const conn = new Connection(RPC, "confirmed");
   const client = PmAmmClient.readOnly(conn, PM_AMM_PROGRAM_ID, COLLATERAL_MINT);
-  const all = await client.fetchAllMarkets(MARKET_ACCOUNT_SIZE);
+  const [all, tripwire] = await Promise.all([client.fetchAllMarkets(MARKET_ACCOUNT_SIZE), loadTripwire(conn)]);
   const now = Math.floor(Date.now() / 1000);
   const markets: MarketDTO[] = [];
   let liveCount = 0;
@@ -43,12 +63,26 @@ async function load(): Promise<MarketsResponse> {
     if (live) liveCount++;
     // Keep: every PRE-HEDGE market (any state), and live markets with parseable price terms.
     const name = decodeName(a.name as unknown as number[]);
-    const parsed = reg
-      ? { asset: reg.asset, direction: reg.direction, strike: reg.strike, inclusive: reg.inclusive, settlement: "at-expiry" as const }
-      : live
-        ? parseMarketTitle(name)
-        : null;
-    if (!reg && !parsed) continue;
+    const authority = a.authority.toBase58();
+    const tw = tripwire.get(pda);
+    const twOk = tw && !tripwireMismatch(tw, { pda, name, authority, endTs: snapshot.endTs }) ? tw : null;
+    const termsSource: MarketDTO["termsSource"] = reg ? "prehedge" : twOk ? "oracle" : "parsed";
+    let parsed: ParsedTerms | null = null;
+    let resolutionRule = reg?.resolutionRule;
+    if (reg) {
+      parsed = { asset: reg.asset, direction: reg.direction, strike: reg.strike, inclusive: reg.inclusive, settlement: "at-expiry" };
+    } else if (twOk) {
+      parsed = { asset: twOk.asset, direction: twOk.direction, strike: twOk.strike, inclusive: false, settlement: detectSettlement(name) };
+      const ref = impliedReference(twOk, name);
+      resolutionRule =
+        `Terms stored on-chain by the tripwire program: YES if Pyth ${twOk.asset}/USD is ${twOk.direction} ${fmtUsd(twOk.strike)}` +
+        (ref ? ` (${ref.pct > 0 ? "+" : ""}${ref.pct}% from ${fmtUsd(ref.reference)} at market open)` : "") +
+        `. The market authority is the program's own PDA, so it resolves through the program's code, not a person's wallet ` +
+        `(the program is upgradeable by its deployer). Whether it settles on the price at the deadline or on a touch before it is not published; the program is named "tripwire".`;
+    } else if (live) {
+      parsed = parseMarketTitle(name);
+    }
+    if (!parsed) continue;
     if (!Number.isFinite(snapshot.lZero) || snapshot.lZero <= 0) continue;
 
     const st = marketState(snapshot, now);
@@ -59,7 +93,7 @@ async function load(): Promise<MarketsResponse> {
       pda,
       marketId: a.marketId.toString(),
       name,
-      authority: a.authority.toBase58(),
+      authority,
       yesMint: a.yesMint.toBase58(),
       noMint: a.noMint.toBase58(),
       endTs: snapshot.endTs,
@@ -68,18 +102,23 @@ async function load(): Promise<MarketsResponse> {
       yesPrice: st.price,
       poolValueUsd: pv,
       terms: parsed,
-      termsSource: reg ? "prehedge" : "parsed",
-      resolutionRule: reg?.resolutionRule,
+      termsSource,
+      resolutionRule,
+      oracle: twOk ? { program: TRIPWIRE_PROGRAM_ID.toBase58(), termsAccount: twOk.account, priceAccount: twOk.oracleAccount, feedId: twOk.feedId } : undefined,
       registry: reg
         ? { oracleAccount: reg.oracle.account, createTx: reg.createTx, resolution: reg.resolution }
         : undefined,
     });
   }
 
-  const prices = await readPythPrices([
-    { conn: new Connection(RPC, "confirmed"), cluster: "devnet" },
-    { conn: new Connection(MAINNET_READ_RPC, "confirmed"), cluster: "mainnet-beta" },
-  ]).catch(() => ({}));
+  const prices = await readPythPrices(
+    CLUSTER === "mainnet-beta"
+      ? [{ conn, cluster: "mainnet-beta" }]
+      : [
+          { conn, cluster: "devnet" },
+          { conn: new Connection(MAINNET_READ_RPC, "confirmed"), cluster: "mainnet-beta" },
+        ],
+  ).catch(() => ({}));
 
   return {
     fetchedAt: now,
