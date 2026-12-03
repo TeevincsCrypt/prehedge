@@ -4,7 +4,7 @@
 
 **Trade the upside. Hedge the downside.**
 
-PRE-HEDGE is a protection layer for perpetual traders on Solana. You keep your leveraged perp position, and PRE-HEDGE finds and buys **event-based protection** on the **PREDICT pm-AMM**: outcome tokens that pay out when your adverse move happens.
+PRE-HEDGE lets you **trade perps and hedge them in one place** on Solana. Open a leveraged SOL, ETH or BTC position on **Jupiter Perpetuals**, and PRE-HEDGE finds and buys **event-based protection** on the **PREDICT pm-AMM**: outcome tokens that pay out when your adverse move happens.
 
 > Built for the Solana **Perps & Prediction Markets** hackathon. It targets the main track and the **PREDICT "Best use of the pm-AMM"** bounty.
 > Runs on **Solana mainnet-beta** with real USDC by default (`NEXT_PUBLIC_CLUSTER=devnet` switches to the devnet test build with mock USDC).
@@ -31,7 +31,9 @@ TRADE  →  IDENTIFY RISK  →  FIND HEDGE  →  PURCHASE PROTECTION  →  MONIT
 | RPC relay | ✅ | `/api/rpc` forwards an allow-list of read/send methods to the server-side `RPC_URL` (the public mainnet RPC rejects browsers; keeps API keys private) |
 | Fee sponsorship | ✅ devnet only | Relayer that co-signs **only** as fee/rent payer for pm-AMM swap and claim txs (policy unit-tested). Never enabled on mainnet |
 | PRE-HEDGE markets + Pyth resolver | ✅ code, devnet | `scripts/create-markets.cjs` and `scripts/resolve-markets.cjs` (devnet; mainnet markets would need real USDC liquidity) |
-| Perp protocol integration | ❌ (manual) | Positions are **self-declared** and labelled "Manual" everywhere. Never shown as verified |
+| Perps trading (Jupiter Perpetuals) | ✅ mainnet | **Trade** page: open/close SOL, ETH, BTC longs and shorts with USDC (1.1–50x). One user-signed *market request* per trade (built from Jupiter's on-chain IDL, no SDK); Jupiter keepers fill it at their oracle price within ~1 s or refund it. Open & close requests simulated successfully on mainnet; the builder reproduces a real request byte for byte |
+| Verified positions | ✅ mainnet | Your Jupiter position accounts are read on-chain (size, entry, collateral, borrow fee, estimated liquidation) and feed Exposure, the hedge engine and the simulator as **verified on-chain**. Positions you type in stay labelled "Manual" |
+| Live marks | ✅ mainnet | Jupiter's Doves oracle accounts (what Jupiter executes at, updated every second) are used when fresher than Pyth's push feeds, and labelled as such |
 
 ---
 
@@ -58,6 +60,7 @@ How deep the integration goes:
 Browser (Next.js 16, React 19, Tailwind 4)
  ├─ Wallet Adapter (Phantom/Solflare/Standard) ─┐
  ├─ Devnet-only demo wallet (localStorage) ─────┴─► AppSigner (signTransaction only)
+ ├─ Jupiter Perps       (src/lib/perps/*)       IDL codec, PDAs, request builders, fee/liq maths, keeper wait
  ├─ Smart Hedge Engine  (src/lib/risk/*)        deterministic, unit-tested
  ├─ Exact quote math    (src/lib/pmamm/quote)   port of PREDICT helper
  └─ Tx pipeline         (src/lib/pmamm/trade)   build → simulate → sign → send → confirm → verify
@@ -65,6 +68,7 @@ Browser (Next.js 16, React 19, Tailwind 4)
           │ JSON-RPC via /api/rpc relay          │ optional fee co-signature (devnet)
           ▼                                      │
  Solana mainnet-beta ── pm-AMM program GV1F…N16y │   tripwire oracle wrapper 2sH4…GN5m
+                     ── Jupiter Perps PERPH…QJu (requests → keepers fill at Doves oracle price)
           ▲                                      │
 Next.js server routes                            │
  ├─ /api/rpc      allow-listed JSON-RPC relay to RPC_URL (no getProgramAccounts)
@@ -78,6 +82,8 @@ Operator scripts (Node, builder keypair — never in the browser)
 
 Key files:
 
+- `src/lib/perps/jupiter.ts`: Jupiter Perps constants, account decoders, open/close request builders, borrow-fee and liquidation maths (tested on live mainnet accounts and a real transaction)
+- `src/lib/perps/trade.ts`: sign → send → wait for the keeper (filled or refunded)
 - `src/lib/risk/perp.ts`: notional vs collateral, linear P&L, liquidation (estimated or declared), stop-loss
 - `src/lib/risk/hedge.ts`: digital payoffs, protective side, combined P&L and coverage
 - `src/lib/risk/engine.ts`: the Smart Hedge Engine
@@ -160,9 +166,9 @@ The resolver records the observed price, its `publish_time`, how late it was obs
 
 ## Honest limitations
 
-- **Perp positions are manual.** No perp protocol integration has shipped yet. Positions are labelled as self-declared everywhere.
+- **Perps run on Jupiter, not PRE-HEDGE.** PRE-HEDGE builds and you sign the request; Jupiter's keepers execute it (or refund it). Jupiter publishes no TypeScript SDK, so requests are built from its on-chain IDL. The Doves oracle layout was decoded from live accounts and is validated by feed id. Liquidation prices are PRE-HEDGE's estimate (leverage reaching Jupiter's 500x maximum); Jupiter's own figure can differ slightly. Positions from other perp venues can still be entered manually and stay labelled "Manual".
 - **The pm-AMM has no oracle.** Every market is resolved by its authority. Markets whose authority is the `tripwire` program carry Pyth terms on-chain; that program publishes no IDL, so its layout was decoded from live accounts and cross-checked (strike ±5% around one reference, direction vs. title sign, end time, authority PDA). Whether it settles at the deadline or on a touch is not published and is flagged. PRE-HEDGE's own markets use a published Pyth rule and an auditable resolver. Everything else is labelled "parsed from title".
-- **Pyth push feeds update on deviation/heartbeat**, so BTC and ETH can be hours stale. The UI shows the age, and stale prices are flagged in the engine.
+- **Pyth push feeds update on deviation/heartbeat**, so BTC and ETH can be hours stale on mainnet. PRE-HEDGE then uses Jupiter's oracle (labelled); on devnet the age is shown and stale prices are flagged in the engine.
 - **Mainnet liquidity is thin.** At the time of writing there are only two live mainnet markets (SOL ±5% by Dec 4 16:00 UTC), each with only about $5–6 of pool value: a $10 order moves the price ~24 points. The engine caps price impact and the trade dialog warns. When no live markets exist, the app says so rather than inventing any.
 - **Real money.** Trades use real USDC and are final. Fees are paid by the user's wallet; there is no sponsorship on mainnet.
 - Prediction-market positions are **not insurance** and can lose 100% of the premium.

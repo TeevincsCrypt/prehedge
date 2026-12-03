@@ -30,8 +30,13 @@ export interface PerpPosition {
   stopLoss?: number;
   /** How long the user intends to hold, in days (used for expiry-mismatch checks). */
   horizonDays?: number;
-  /** "manual" = self-declared by the user. Nothing else exists yet; see README. */
-  source: "manual";
+  /**
+   * "manual"  = self-declared by the user (labelled "Manual" everywhere, never shown as verified).
+   * "jupiter" = read from the user's Jupiter Perps position account on-chain (verified).
+   */
+  source: "manual" | "jupiter";
+  /** On-chain position account (source "jupiter"). */
+  account?: string;
   createdAt: number;
 }
 

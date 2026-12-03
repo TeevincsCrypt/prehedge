@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import Link from "next/link";
-import { Layers, Pencil, Plus, Settings2, Trash2 } from "lucide-react";
+import { CandlestickChart, CheckCircle2, Layers, Pencil, Plus, Settings2, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/shell";
 import { AssetMark, Button, Empty, Field, Hint, Input, Notice, Panel, PanelHeader, Pill, Progress, Skeleton, Td, Th } from "@/components/ui";
 import { PositionForm } from "@/components/position-form";
@@ -11,7 +11,8 @@ import { ExampleButton } from "@/components/common";
 import { usePortfolio } from "@/lib/portfolio";
 import { useAppStore, useHydrated } from "@/lib/store";
 import { adverseScenarios, collateral, distanceToLiquidation, liquidationPrice, perpPnl, quantity, type PerpPosition } from "@/lib/risk/perp";
-import { cn, pct, price, usd } from "@/lib/format";
+import { cn, num, pct, price, usd } from "@/lib/format";
+import { explorerAccount, IS_MAINNET } from "@/lib/config";
 import type { Recommendation } from "@/lib/risk/engine";
 
 export default function ExposurePage() {
@@ -25,7 +26,7 @@ export default function ExposurePage() {
   return (
     <AppShell
       title="My Exposure"
-      subtitle="Declared perpetual positions, their downside and the protection that matches them"
+      subtitle="Your perp positions (verified from Jupiter, or declared manually), their downside and the protection that matches them"
       actions={
         <Button onClick={() => { setEditing(null); setFormOpen(true); }} className="hidden sm:inline-flex">
           <Plus className="h-4 w-4" /> Add position
@@ -38,11 +39,12 @@ export default function ExposurePage() {
         <Panel>
           <Empty
             icon={Layers}
-            title="Declare the position you want to protect"
-            body="Enter a perp position manually (asset, direction, size, entry, leverage). PRE-HEDGE computes the downside and finds live pm-AMM markets that pay when that downside happens."
+            title="Open or declare the position you want to protect"
+            body={IS_MAINNET ? "Open a perp on the Trade page (Jupiter Perpetuals): it appears here automatically, verified on-chain. Or enter a position you hold elsewhere manually." : "Enter a perp position manually (asset, direction, size, entry, leverage). PRE-HEDGE computes the downside and finds live pm-AMM markets that pay when that downside happens."}
             action={
               <div className="flex flex-wrap justify-center gap-2">
-                <Button onClick={() => setFormOpen(true)}><Plus className="h-4 w-4" /> Add position</Button>
+                {IS_MAINNET && <Link href="/app/trade"><Button><CandlestickChart className="h-4 w-4" /> Trade perps</Button></Link>}
+                <Button variant={IS_MAINNET ? "secondary" : "primary"} onClick={() => setFormOpen(true)}><Plus className="h-4 w-4" /> Add manually</Button>
                 <ExampleButton />
               </div>
             }
@@ -105,14 +107,26 @@ function PositionCard({ p, spot, stale, onEdit, onRemove, children }: { p: PerpP
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[16px] font-semibold">{p.asset}-PERP</span>
-            <Pill tone={p.side === "long" ? "gain" : "loss"}>{p.side.toUpperCase()} {p.leverage}x</Pill>
-            <Pill tone="neutral">Manual · self-declared</Pill>
+            <Pill tone={p.side === "long" ? "gain" : "loss"}>{p.side.toUpperCase()} {num(p.leverage, 1)}x</Pill>
+            {p.source === "jupiter" ? (
+              <a href={p.account ? explorerAccount(p.account) : undefined} target="_blank" rel="noreferrer"><Pill tone="gain"><CheckCircle2 className="h-3 w-3" /> Jupiter · verified on-chain</Pill></a>
+            ) : (
+              <Pill tone="neutral">Manual · self-declared</Pill>
+            )}
           </div>
-          <div className="mt-0.5 text-[12px] text-ink-3">Horizon ~{p.horizonDays ?? 7} days · added {new Date(p.createdAt).toLocaleDateString()}</div>
+          <div className="mt-0.5 text-[12px] text-ink-3">
+            {p.source === "jupiter" ? `Opened ${new Date(p.createdAt).toLocaleString()} · read from your Jupiter Perps position account` : `Horizon ~${p.horizonDays ?? 7} days · added ${new Date(p.createdAt).toLocaleDateString()}`}
+          </div>
         </div>
         <div className="flex gap-1">
-          <Button size="sm" variant="ghost" onClick={onEdit} aria-label="Edit position"><Pencil className="h-3.5 w-3.5" /></Button>
-          <Button size="sm" variant="ghost" onClick={onRemove} aria-label="Remove position"><Trash2 className="h-3.5 w-3.5" /></Button>
+          {p.source === "jupiter" ? (
+            <Link href={`/app/trade?asset=${p.asset}`}><Button size="sm" variant="secondary"><CandlestickChart className="h-3.5 w-3.5" /> Manage</Button></Link>
+          ) : (
+            <>
+              <Button size="sm" variant="ghost" onClick={onEdit} aria-label="Edit position"><Pencil className="h-3.5 w-3.5" /></Button>
+              <Button size="sm" variant="ghost" onClick={onRemove} aria-label="Remove position"><Trash2 className="h-3.5 w-3.5" /></Button>
+            </>
+          )}
         </div>
       </div>
 
@@ -121,14 +135,14 @@ function PositionCard({ p, spot, stale, onEdit, onRemove, children }: { p: PerpP
         <M k="Collateral" v={usd(collateral(p))} hint="Notional ÷ leverage: the most you can lose on the perp." />
         <M k={`Size (${p.asset})`} v={quantity(p).toFixed(4)} />
         <M k="Entry" v={price(p.entryPrice, p.asset)} />
-        <M k={`Mark (Pyth)${stale ? " · stale" : ""}`} v={price(spot, p.asset)} />
+        <M k={`Mark${stale ? " · stale" : ""}`} v={price(spot, p.asset)} />
         <M k="Unrealised P&L" v={pnl === null ? "—" : usd(pnl, { sign: true })} tone={pnl === null ? undefined : pnl < 0 ? "loss" : "gain"} sub={pnl === null ? undefined : `${pct(pnl / collateral(p), 1, true)} on margin`} />
       </div>
 
       <div className="px-5 py-4">
         <div className="mb-1.5 flex items-center justify-between text-[12.5px]">
           <span className="flex items-center gap-1.5 text-ink-2">
-            Liquidation {price(liq.price, p.asset)} {liq.estimated ? <Pill tone="warn">estimated</Pill> : <Pill>declared</Pill>}
+            Liquidation {price(liq.price, p.asset)} {liq.estimated ? <Pill tone="warn">estimated</Pill> : p.source === "jupiter" ? <Pill tone="gain">from on-chain position</Pill> : <Pill>declared</Pill>}
           </span>
           <span className="text-ink-3 num">{dist === null ? "no price liquidation" : `${pct(dist)} away`}</span>
         </div>

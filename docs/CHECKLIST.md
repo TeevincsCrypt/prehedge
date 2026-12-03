@@ -43,8 +43,19 @@ Legend: ✅ done & verified · 🟡 done, awaiting external dependency · ⬜ no
 - ⬜ First real mainnet trade from the UI (needs a wallet with USDC + SOL)
 - ⬜ More mainnet liquidity: only 2 live markets (~$5–6 pool value each) as of Dec 3
 
+## Phase 5c: perps trading (Jupiter Perpetuals)
+- ✅ Venue check on mainnet: Jupiter Perps active (Drift: only failing calls for 3.5 days; Flash Trade: no successful trades in 33 h)
+- ✅ IDL read from the program's on-chain IDL account; trimmed copy committed
+- ✅ Account decoders (Position, Custody, Pool, Doves Ag oracle), PDAs verified against real addresses
+- ✅ Open/close market-request builders; rebuilds a real USDC→BTC long request byte for byte
+- ✅ Keeper behaviour traced on real requests (filled in 0–1 s; refunds via closePositionRequest)
+- ✅ Open long, open short and close requests simulated successfully on mainnet through `/api/rpc`
+- ✅ Trade page (market cards, order ticket, preview chart with protection, positions table, close dialog)
+- ✅ On-chain positions feed Exposure / Overview / hedge engine as "verified on-chain"
+- ⬜ First real signed perp trade from the UI (needs a wallet with USDC + SOL)
+
 ## Phase 6: testing
-- ✅ 55 unit tests (`npm test`)
+- ✅ 64 unit tests (`npm test`)
 - ✅ Production builds (webpack + Turbopack)
 - ✅ Headless-browser smoke tests of every page (no console errors)
 - 🟡 Real devnet trade via UI (see above)

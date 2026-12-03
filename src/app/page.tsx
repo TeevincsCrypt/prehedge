@@ -93,7 +93,7 @@ function Hero() {
             PRE-HEDGE connects perpetual trading exposure with prediction markets, helping traders discover and purchase event-based protection without closing their positions.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/app"><Button size="lg">Protect a position <ArrowRight className="h-4 w-4" /></Button></Link>
+            <Link href={IS_MAINNET ? "/app/trade" : "/app"}><Button size="lg">{IS_MAINNET ? "Trade & protect" : "Protect a position"} <ArrowRight className="h-4 w-4" /></Button></Link>
             <Link href="/app/markets"><Button size="lg" variant="secondary">Browse hedge markets</Button></Link>
           </div>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12.5px] text-ink-3">
@@ -251,7 +251,7 @@ function Problem() {
 
 function HowItWorks() {
   const steps = [
-    { icon: LineChart, t: "Trade", b: "Declare your perp: asset, side, size, entry, leverage. We compute notional, collateral and liquidation." },
+    { icon: LineChart, t: "Trade", b: IS_MAINNET ? "Open a SOL, ETH or BTC perp on Jupiter Perpetuals from PRE-HEDGE (or declare one you hold elsewhere). We read size, entry and liquidation from your on-chain position." : "Declare your perp: asset, side, size, entry, leverage. We compute notional, collateral and liquidation." },
     { icon: Crosshair, t: "Identify risk", b: "Deterministic downside at every price, capped at collateral after liquidation." },
     { icon: Store, t: "Find hedge", b: "The Smart Hedge Engine scans live pm-AMM markets that pay on your adverse move." },
     { icon: ShieldCheck, t: "Buy protection", b: "Exact on-chain quote, 2% fee and slippage shown. You approve and sign the pm-AMM swap." },
@@ -337,7 +337,7 @@ function RiskSection() {
     { t: "Not insurance", b: "An outcome token pays 1 USDC only if its side wins. If it doesn't, you lose the full premium. PRE-HEDGE shows the cost, payout and max loss before every trade." },
     { t: "Basis risk is explicit", b: "Different expiry, touch vs. close wording, resolver decisions and liquidity can make a hedge miss. The engine flags each one and the simulator lets you force a “doesn't pay” outcome." },
     { t: "Resolution follows the market's rules", b: "The pm-AMM itself has no oracle: each market's authority resolves it. When that authority is an oracle program that stores Pyth terms on-chain, PRE-HEDGE reads and shows them; PRE-HEDGE's own markets publish a Pyth rule; anything else is labelled as parsed from the title." },
-    { t: "Manual positions are labelled manual", b: "Perp positions are self-declared today and never shown as verified on-chain." },
+    { t: "Verified vs. manual is always shown", b: "Perps opened on Jupiter are read from your position account and marked verified on-chain. Positions you type in yourself stay labelled manual and are never shown as verified." },
   ];
   return (
     <section className="mx-auto max-w-[1200px] px-4 py-20 sm:px-6">

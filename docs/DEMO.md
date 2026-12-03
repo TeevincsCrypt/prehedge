@@ -2,6 +2,7 @@
 
 1. **Landing (15 s).** "Trade the upside. Hedge the downside." Drag the hero slider. The preview is a $1,000 5x SOL long at the **live Pyth price**, protected by the engine's **live quote** on a real pm-AMM market. Point at the live strip: thousands of pm-AMM markets, read on-chain.
 2. **Connect (10 s).** Launch app → Connect → Phantom or Solflare on **Mainnet**, holding a few USDC and ~0.01 SOL. (On a devnet build: the 1-tap demo wallet, funded by the PREDICT faucet.)
+2b. **Trade a perp (30 s).** Open **Trade**: pick SOL, Long, $10–25 collateral, 3x. Point at the preview chart (liquidation line, P&L with vs. without protection) and the "Protect this trade" cards. Sign; the request is filled by a Jupiter keeper in about a second and the position appears under "Your Jupiter positions", verified on-chain. Click **Protect it now** to buy the suggested pm-AMM hedge.
 3. **Exposure (30 s).** Add a SOL LONG, $1,000, 5x. Show:
    - collateral $200
    - estimated liquidation (labelled *estimated*) and distance to it

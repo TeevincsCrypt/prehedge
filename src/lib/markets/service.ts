@@ -8,7 +8,27 @@ import { detectSettlement, parseMarketTitle, type ParsedTerms } from "./parse";
 import { registryByPda } from "./registry";
 import { decodeTripwire, impliedReference, tripwireMismatch, TRIPWIRE_ACCOUNT_SIZE, TRIPWIRE_PROGRAM_ID, type TripwireTerms } from "./tripwire";
 import type { MarketDTO, MarketsResponse } from "./types";
-import { readPythPrices } from "@/lib/pyth";
+import { readPythPrices, PYTH_FEEDS, type PythPrice } from "@/lib/pyth";
+import { DOVES_FEED_IDS, JUP_CUSTODIES, decodeDovesAg } from "@/lib/perps/jupiter";
+import type { Asset } from "./parse";
+
+/**
+ * Pyth's mainnet push feeds for BTC/ETH can lag by hours (they update on deviation/heartbeat).
+ * Jupiter's Doves oracle accounts (what Jupiter Perps executes at) update every second, so on
+ * mainnet we use whichever is fresher and label the source.
+ */
+async function withJupiterOracle(conn: Connection, prices: Partial<Record<Asset, PythPrice>>): Promise<Partial<Record<Asset, PythPrice>>> {
+  const assets: Asset[] = ["SOL", "BTC", "ETH"];
+  const infos = await conn.getMultipleAccountsInfo(assets.map((a) => JUP_CUSTODIES[a].dovesAg)).catch(() => null);
+  if (!infos) return prices;
+  const out = { ...prices };
+  assets.forEach((a, i) => {
+    const d = infos[i] ? decodeDovesAg(infos[i]!.data, DOVES_FEED_IDS[a]) : null;
+    if (!d || (out[a] && out[a]!.publishTime >= d.publishTime)) return;
+    out[a] = { asset: a, price: d.price, conf: 0, publishTime: d.publishTime, cluster: "mainnet-beta", account: JUP_CUSTODIES[a].dovesAg.toBase58(), feedId: PYTH_FEEDS[a].feedId, source: "jupiter" };
+  });
+  return out;
+}
 
 const RPC = process.env.RPC_URL || process.env.NEXT_PUBLIC_RPC_URL || PUBLIC_RPC[CLUSTER];
 
@@ -118,7 +138,9 @@ async function load(): Promise<MarketsResponse> {
           { conn, cluster: "devnet" },
           { conn: new Connection(MAINNET_READ_RPC, "confirmed"), cluster: "mainnet-beta" },
         ],
-  ).catch(() => ({}));
+  )
+    .then((p) => (CLUSTER === "mainnet-beta" ? withJupiterOracle(conn, p) : p))
+    .catch(() => ({}));
 
   return {
     fetchedAt: now,

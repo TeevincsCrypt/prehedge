@@ -8,7 +8,7 @@ import { Empty, Notice, Panel, PanelHeader, Pill, Skeleton, Td, Th } from "@/com
 import { StatusPill } from "@/components/common";
 import { useSigner } from "@/components/providers";
 import { useAppStore, useHydrated } from "@/lib/store";
-import { ago, num, shortAddr, usd } from "@/lib/format";
+import { ago, cn, num, shortAddr, usd } from "@/lib/format";
 import { COLLATERAL_SYMBOL, PM_AMM_PROGRAM_ID, explorerTx } from "@/lib/config";
 
 interface ChainTx {
@@ -69,7 +69,8 @@ export default function ActivityPage() {
                     {mine.map((a) => (
                       <tr key={a.signature}>
                         <Td><a href={explorerTx(a.signature)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-brand-600 num">{shortAddr(a.signature, 5)} <ExternalLink className="h-3 w-3" /></a></Td>
-                        <Td><Pill tone={a.kind === "claim" ? "gain" : "violet"}>{a.kind === "buy" ? `Buy ${a.side?.toUpperCase()}` : a.kind === "claim" ? "Claim" : a.kind}</Pill></Td>
+                        <Td><Pill tone={a.kind === "claim" ? "gain" : a.kind.startsWith("perp") ? "brand" : "violet"}>{a.kind === "buy" ? `Buy ${a.side?.toUpperCase()}` : a.kind === "claim" ? "Claim" : a.kind === "perp-open" ? "Open perp" : a.kind === "perp-close" ? "Close perp" : a.kind}</Pill>
+                          {a.perp && <div className={cn("mt-1 text-[11px]", a.perp.outcome === "executed" ? "text-gain" : "text-warn")}>{a.perp.outcome === "executed" ? "Filled by keeper" : a.perp.outcome === "refunded" ? "Not filled · refunded" : "Awaiting keeper"}{a.perp.keeperSignature && <> · <a href={explorerTx(a.perp.keeperSignature)} target="_blank" rel="noreferrer" className="underline">fill tx</a></>}</div>}</Td>
                         <Td className="max-w-[280px] truncate">{a.marketName ?? "—"}</Td>
                         <Td className="text-right text-ink-3 num">{a.quoted ? `${num(a.quoted.amountIn)} → ${num(a.quoted.out)}` : "—"}</Td>
                         <Td className="text-right num">{a.verified ? usd(a.verified.collateralDelta, { sign: true }) : "—"}</Td>

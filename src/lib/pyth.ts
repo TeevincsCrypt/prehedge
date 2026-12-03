@@ -34,6 +34,8 @@ export interface PythPrice {
   cluster: "devnet" | "mainnet-beta";
   account: string;
   feedId: string;
+  /** "pyth" push-feed account, or Jupiter's Doves oracle (used when fresher; mainnet) */
+  source?: "pyth" | "jupiter";
 }
 
 /** Decode a PriceUpdateV2 account. Returns null if the data does not look like one. */
@@ -70,7 +72,7 @@ export async function readPythPrices(
       const d = decodePriceUpdateV2(info.data);
       const asset = assets[ai];
       if (!d || d.feedId !== PYTH_FEEDS[asset].feedId) return; // never trust a mismatched feed
-      const cand: PythPrice = { asset, ...d, cluster: conns[ci].cluster, account: PYTH_FEEDS[asset].account };
+      const cand: PythPrice = { asset, ...d, cluster: conns[ci].cluster, account: PYTH_FEEDS[asset].account, source: "pyth" };
       if (!best[asset] || cand.publishTime > best[asset]!.publishTime) best[asset] = cand;
     });
   });

@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
   Activity,
+  CandlestickChart,
   ChevronDown,
   Copy,
   Droplets,
@@ -31,6 +32,7 @@ import { useAppStore } from "@/lib/store";
 
 export const NAV = [
   { href: "/app", label: "Overview", icon: LayoutDashboard },
+  { href: "/app/trade", label: "Trade", icon: CandlestickChart },
   { href: "/app/exposure", label: "Exposure", icon: Activity },
   { href: "/app/markets", label: "Markets", icon: Store },
   { href: "/app/simulator", label: "Simulator", icon: SlidersHorizontal },
@@ -68,11 +70,11 @@ function NavLinks() {
             href={n.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-[13.5px] font-medium transition-all",
+              "inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full px-2.5 text-[13px] font-medium transition-all xl:px-3.5 xl:text-[13.5px]",
               active ? "glass-brand" : "text-ink-2 hover:bg-white/60 hover:text-ink hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]",
             )}
           >
-            <n.icon className="h-[15px] w-[15px]" />
+            <n.icon className="hidden h-[15px] w-[15px] xl:block" />
             {n.label}
             {n.href === "/app/exposure" && positions > 0 && (
               <span className={cn("rounded-md px-1.5 text-[11px] num", active ? "bg-white/20" : "bg-brand-50 text-brand-600")}>{positions}</span>
@@ -106,14 +108,14 @@ function NavSearch({ className, onDone }: { className?: string; onDone?: () => v
 export function PriceTicker({ className }: { className?: string }) {
   const { prices, isLoading } = usePrices();
   return (
-    <div className={cn("glass-soft flex items-center gap-1 rounded-full px-1.5 py-1", className)} aria-label="Pyth prices">
-      <span className="flex items-center gap-1.5 px-2 text-[11px] font-medium text-ink-3" title="Read from Pyth's on-chain price accounts">
-        <span className="ph-live-dot h-1.5 w-1.5 rounded-full bg-gain" /> Pyth
+    <div className={cn("glass-soft flex items-center gap-1 rounded-full px-1.5 py-1", className)} aria-label="Live oracle prices">
+      <span className="flex items-center gap-1.5 px-2 text-[11px] font-medium text-ink-3" title="Read on-chain from Pyth price accounts, or Jupiter's oracle when it is fresher">
+        <span className="ph-live-dot h-1.5 w-1.5 rounded-full bg-gain" /> Live
       </span>
       {(["SOL", "BTC", "ETH"] as const).map((a) => {
         const p = prices[a];
         return (
-          <span key={a} className="flex items-center gap-1.5 rounded-full px-2 py-1 text-[12.5px] hover:bg-white/60" title={p ? `Published ${ago(p.publishTime)} on ${p.cluster}` : undefined}>
+          <span key={a} className="flex items-center gap-1.5 rounded-full px-2 py-1 text-[12.5px] hover:bg-white/60" title={p ? `${p.source === "jupiter" ? "Jupiter oracle (Doves)" : "Pyth"} · published ${ago(p.publishTime)} on ${p.cluster}` : undefined}>
             <span className="text-ink-3">{a}</span>
             <span className="font-medium text-ink num">{p ? price(p.price, a) : isLoading ? "…" : "n/a"}</span>
             {p?.stale && <span className="rounded bg-warn-50 px-1 text-[10px] font-medium text-warn">stale</span>}
@@ -176,7 +178,7 @@ export function TopNav() {
         <div className="mx-1.5 hidden h-6 w-px bg-ink/10 lg:block" />
         <NavLinks />
         <div className="ml-auto flex items-center gap-2">
-          <NavSearch className="hidden w-52 xl:flex" />
+          <NavSearch className="hidden w-52 2xl:flex" />
           <NetworkPill />
           <WalletButton />
           <button className="glass-soft rounded-full p-2.5 lg:hidden" onClick={() => setMenu(true)} aria-label="Open navigation">
@@ -255,7 +257,7 @@ function WalletButton() {
   if (!signer)
     return (
       <>
-        <Button onClick={() => setOpen(true)} loading={burner.status === "loading" || burner.status === "funding"} className="h-9">
+        <Button onClick={() => setOpen(true)} loading={burner.status === "loading" || burner.status === "funding"} className="h-9 whitespace-nowrap">
           <Wallet className="h-4 w-4" />
           <span className="hidden sm:inline">{burner.status === "funding" ? "Funding demo wallet…" : "Connect wallet"}</span>
         </Button>

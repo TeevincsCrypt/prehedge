@@ -102,12 +102,14 @@ async function sponsorSign(tx: Transaction): Promise<Transaction> {
   return signed;
 }
 
-async function buildAndSend(
+export async function buildAndSend(
   connection: Connection,
   signer: AppSigner,
   ixs: TransactionInstruction[],
   onStage: (s: TxStage, extra?: { signature?: string }) => void,
   feePayer: PublicKey | null = null,
+  /** Maps a custom program error code to a message (defaults to pm-AMM errors). */
+  mapCode: (code: number) => string | null = byCode,
 ): Promise<string> {
   const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash("confirmed");
   let tx = new Transaction({ feePayer: feePayer ?? signer.publicKey, blockhash, lastValidBlockHeight }).add(...ixs);
@@ -116,10 +118,10 @@ async function buildAndSend(
   const sim = await connection.simulateTransaction(tx);
   if (sim.value.err) {
     const logs = sim.value.logs ?? [];
-    const anchorLine = logs.find((l) => /Error Code:|Error Message:/.test(l));
+    const anchorLine = logs.find((l) => /Error Message:/.test(l)) ?? logs.find((l) => /Error Code:/.test(l));
     const customHex = JSON.stringify(sim.value.err).match(/"Custom":(\d+)/);
-    let msg = anchorLine ?? JSON.stringify(sim.value.err);
-    if (customHex) msg = byCode(Number(customHex[1])) ?? msg;
+    let msg = anchorLine?.replace(/^Program log: /, "") ?? JSON.stringify(sim.value.err);
+    if (customHex) msg = mapCode(Number(customHex[1])) ?? msg;
     if (logs.some((l) => /insufficient (funds|lamports)/i.test(l))) msg = `Insufficient balance (${COLLATERAL_SYMBOL} or SOL for fees/rent).`;
     throw new Error(`Simulation failed — nothing was sent. ${msg}`);
   }

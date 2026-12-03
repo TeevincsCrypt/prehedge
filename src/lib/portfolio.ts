@@ -7,6 +7,7 @@ import { collateral, perpPnl, type PerpPosition } from "@/lib/risk/perp";
 import { combinedAt, type HedgeLeg } from "@/lib/risk/hedge";
 import { recommend, stressPriceFor, type Recommendation } from "@/lib/risk/engine";
 import type { Asset } from "@/lib/markets/parse";
+import { useLivePerpPositions } from "@/lib/perps/hooks";
 
 export function holdingToLeg(h: Holding): HedgeLeg | null {
   if (!h.market.terms) return null;
@@ -36,10 +37,13 @@ export interface AssetRisk {
 }
 
 export function usePortfolio() {
-  const positions = useAppStore((s) => s.positions);
+  const manualPositions = useAppStore((s) => s.positions);
   const settings = useAppStore((s) => s.settings);
   const { prices } = usePrices();
   const { signer } = useSigner();
+  // Verified positions read from the wallet's Jupiter Perps accounts (mainnet), next to manual ones.
+  const { asPerpPositions: chainPositions, live: perpLive } = useLivePerpPositions(signer?.publicKey);
+  const positions = useMemo(() => [...chainPositions, ...manualPositions], [chainPositions, manualPositions]);
   const { holdings, isLoading: holdingsLoading, balances } = useHoldings(signer?.publicKey);
   const { hedge, isLoading: marketsLoading, error: marketsError, data } = useHedgeMarkets();
 
@@ -122,5 +126,5 @@ export function usePortfolio() {
     };
   }, [positions, prices, byAsset, holdings, legs]);
 
-  return { positions, prices, holdings, legs, byAsset, recommendations, totals, hedge, marketsLoading, marketsError, holdingsLoading, balances, settings, marketsData: data };
+  return { positions, manualPositions, chainPositions, perpLive, prices, holdings, legs, byAsset, recommendations, totals, hedge, marketsLoading, marketsError, holdingsLoading, balances, settings, marketsData: data };
 }

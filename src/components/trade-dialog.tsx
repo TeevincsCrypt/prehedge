@@ -10,6 +10,7 @@ import { cn, num, pct, price, timeLeft, usd, utcDate, shortAddr } from "@/lib/fo
 import { useSigner } from "@/components/providers";
 import { useBalances, usePrices } from "@/lib/hooks";
 import { useAppStore } from "@/lib/store";
+import { useLivePerpPositions } from "@/lib/perps/hooks";
 import { COLLATERAL_SYMBOL, DEFAULT_SLIPPAGE_BPS, IS_MAINNET, MAX_SLIPPAGE_BPS, explorerAccount, explorerTx } from "@/lib/config";
 import { TermsPill } from "@/components/common";
 import { marketState, minOutput, quoteSwap, type MarketSnapshot, type SwapQuote } from "@/lib/pmamm/quote";
@@ -49,7 +50,9 @@ export function TradeDialog({
   const { signer } = useSigner();
   const qc = useQueryClient();
   const bal = useBalances(signer?.publicKey);
-  const positions = useAppStore((s) => s.positions);
+  const manualPositions = useAppStore((s) => s.positions);
+  const { asPerpPositions } = useLivePerpPositions(signer?.publicKey);
+  const positions = React.useMemo(() => [...asPerpPositions, ...manualPositions], [asPerpPositions, manualPositions]);
   const upsert = useAppStore((s) => s.upsertActivity);
   const slippageDefault = useAppStore((s) => s.settings.slippageBps);
   const { prices } = usePrices();

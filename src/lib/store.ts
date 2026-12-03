@@ -4,7 +4,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import type { PerpPosition } from "@/lib/risk/perp";
 import { DEFAULT_SLIPPAGE_BPS } from "@/lib/config";
 
-export type ActivityKind = "buy" | "sell" | "claim" | "faucet";
+export type ActivityKind = "buy" | "sell" | "claim" | "faucet" | "perp-open" | "perp-close";
 
 /** A transaction submitted from PRE-HEDGE. Amounts are read back from the confirmed tx. */
 export interface ActivityItem {
@@ -20,6 +20,8 @@ export interface ActivityItem {
   quoted?: { amountIn: number; out: number; fee: number };
   /** Verified from on-chain pre/post token balances (human units). */
   verified?: { collateralDelta: number; outcomeDelta: number; slot: number; blockTime: number | null };
+  /** Jupiter Perps request outcome (kinds perp-open / perp-close). */
+  perp?: { asset: string; side: "long" | "short"; sizeUsd: number; collateralUsd: number; outcome: "executed" | "refunded" | "pending"; keeperSignature?: string; fillPrice?: number };
   createdAt: number;
 }
 
