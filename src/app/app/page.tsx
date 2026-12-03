@@ -11,6 +11,7 @@ import { PayoffChart, ChartLegend } from "@/components/payoff-chart";
 import { combinedAt, priceGrid } from "@/lib/risk/hedge";
 import { liquidationPrice } from "@/lib/risk/perp";
 import { RecCard } from "@/components/recommendation";
+import { EngineSettingsButton } from "@/components/engine-settings";
 import { TradeDialog } from "@/components/trade-dialog";
 import { PositionForm } from "@/components/position-form";
 import { useAppStore, useHydrated } from "@/lib/store";
@@ -151,7 +152,7 @@ export default function Overview() {
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[420px_minmax(0,1fr)]">
         <Panel>
-          <PanelHeader title="Recommended protection" subtitle="Smart Hedge Engine · exact pm-AMM quotes" right={<Link href="/app/markets" className="text-[12px] text-ink-3 hover:text-ink">View all</Link>} />
+          <PanelHeader title="Recommended protection" subtitle="Smart Hedge Engine · exact pm-AMM quotes" right={<div className="flex items-center gap-1"><EngineSettingsButton /><Link href="/app/markets" className="px-2 text-[12px] text-ink-3 hover:text-ink">View all</Link></div>} />
           <div className="space-y-3 p-4">
             {pf.marketsLoading && <Skeleton className="h-28 w-full" />}
             {!pf.marketsLoading && pf.positions.length === 0 && <p className="px-1 text-[12.5px] text-ink-3">Add a position to get hedge recommendations.</p>}

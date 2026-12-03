@@ -11,6 +11,8 @@ import { AssetMark, Button, Dialog, Empty, Hint, Input, Notice, Panel, PanelHead
 import { PayoffChart, ChartLegend } from "@/components/payoff-chart";
 import { RecCard } from "@/components/recommendation";
 import { TradeDialog } from "@/components/trade-dialog";
+import { PositionsPanel } from "@/components/positions-panel";
+import { EngineSettingsButton } from "@/components/engine-settings";
 import { useSigner } from "@/components/providers";
 import { explorerAccount, explorerTx, IS_MAINNET } from "@/lib/config";
 import { useBalances, useHedgeMarkets } from "@/lib/hooks";
@@ -76,7 +78,7 @@ function TradeInner() {
   const settings = useAppStore((s) => s.settings);
   const bal = useBalances(signer?.publicKey);
   const markets = usePerpMarkets();
-  const { live, rows } = useLivePerpPositions(signer?.publicKey);
+  const { live, rows, asPerpPositions } = useLivePerpPositions(signer?.publicKey);
   const { hedge } = useHedgeMarkets();
 
   const initial = (sp.get("asset") ?? "SOL").toUpperCase() as Asset;
@@ -163,8 +165,9 @@ function TradeInner() {
 
   if (!IS_MAINNET) {
     return (
-      <AppShell title="Trade perps" subtitle="Jupiter Perpetuals">
-        <Notice tone="neutral">Perps trading uses Jupiter Perpetuals, which runs only on Solana mainnet. This deployment is on devnet, so use the Exposure page to enter positions manually.</Notice>
+      <AppShell title="Positions" subtitle="Devnet build: perps trading (Jupiter Perpetuals) is mainnet-only">
+        <Notice tone="neutral" className="mb-4">Perps trading uses Jupiter Perpetuals, which runs only on Solana mainnet. On this devnet build, add the positions you want to protect manually.</Notice>
+        <PositionsPanel live={[]} liveAsPerp={[]} loading={false} connected={!!signer} onClose={() => {}} />
       </AppShell>
     );
   }
@@ -222,7 +225,7 @@ function TradeInner() {
           </Panel>
 
           <Panel>
-            <PanelHeader title="Protect this trade" subtitle="Smart Hedge Engine · exact pm-AMM quotes for the position on the right" right={<Link href={`/app/markets?asset=${asset}`} className="text-[12px] text-ink-3 hover:text-ink">All {asset} markets</Link>} />
+            <PanelHeader title="Protect this trade" subtitle="Smart Hedge Engine · exact pm-AMM quotes for the position on the right" right={<div className="flex items-center gap-1"><EngineSettingsButton /><Link href={`/app/markets?asset=${asset}`} className="px-2 text-[12px] text-ink-3 hover:text-ink">All {asset} markets</Link></div>} />
             <div className="grid gap-3 p-4 md:grid-cols-2">
               {!preview ? (
                 <Skeleton className="h-40 md:col-span-2" />
@@ -236,7 +239,7 @@ function TradeInner() {
             </div>
           </Panel>
 
-          <PositionsPanel live={live} loading={rows.isLoading} connected={!!signer} onClose={setClosing} />
+          <PositionsPanel live={live} liveAsPerp={asPerpPositions} loading={rows.isLoading} connected={!!signer} onClose={setClosing} />
         </div>
 
         {/* Order ticket */}
@@ -355,62 +358,6 @@ function Row({ k, v, strong, tone, hint }: { k: string; v: string; strong?: bool
       <span className="flex items-center gap-1 text-ink-3">{k}{hint && <Hint text={hint} />}</span>
       <span className={cn("num", strong && "font-semibold text-ink", tone === "loss" && "text-loss")}>{v}</span>
     </div>
-  );
-}
-
-function PositionsPanel({ live, loading, connected, onClose }: { live: LivePerpPosition[]; loading: boolean; connected: boolean; onClose: (p: LivePerpPosition) => void }) {
-  return (
-    <Panel className="overflow-hidden">
-      <PanelHeader title="Your Jupiter positions" subtitle="Read from your position accounts on-chain · marks from Jupiter's oracle · refreshed every few seconds" />
-      {!connected ? (
-        <Empty icon={CandlestickChart} title="Connect a wallet" body="Your open Jupiter Perps positions appear here, verified on-chain." />
-      ) : loading ? (
-        <div className="space-y-2 p-4"><Skeleton className="h-10" /><Skeleton className="h-10" /></div>
-      ) : live.length === 0 ? (
-        <Empty icon={CandlestickChart} title="No open positions" body="Positions you open here (or on jup.ag with the same wallet) show up automatically." />
-      ) : (
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full">
-            <thead className="border-y border-line bg-panel-2/60">
-              <tr><Th>Market</Th><Th>Side</Th><Th className="text-right">Size</Th><Th className="text-right">Collateral</Th><Th className="text-right">Entry / mark</Th><Th className="text-right">P&amp;L <Hint text="Unrealised P&L at Jupiter's oracle price, minus the borrow fee accrued so far. The close fee is charged when you close." /></Th><Th className="text-right">Liq. price</Th><Th /></tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {live.map((p) => {
-                const pnlAfter = p.view ? p.view.pnl - p.view.borrowFee : null;
-                return (
-                  <tr key={p.address}>
-                    <Td>
-                      <div className="flex items-center gap-2">
-                        <AssetMark asset={p.asset} size={26} />
-                        <div>
-                          <div className="font-medium text-ink">{p.asset}-PERP</div>
-                          <a href={explorerAccount(p.address)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[11px] text-gain hover:underline"><CheckCircle2 className="h-3 w-3" /> Verified on-chain</a>
-                        </div>
-                      </div>
-                    </Td>
-                    <Td><Pill tone={p.side === "long" ? "gain" : "loss"}>{p.side.toUpperCase()} {p.view && Number.isFinite(p.view.leverage) ? `${num(p.view.leverage, 1)}x` : ""}</Pill></Td>
-                    <Td className="text-right num">{usd(p.position.sizeUsd)}</Td>
-                    <Td className="text-right num">{usd(p.position.collateralUsd)}{p.collateral === "USDT" && p.side === "short" ? <span className="ml-1 text-[10px] text-ink-3">USDT</span> : null}</Td>
-                    <Td className="text-right num">{price(p.position.entryPrice, p.asset)}<div className="text-[11px] text-ink-3">{p.mark ? price(p.mark, p.asset) : "—"}</div></Td>
-                    <Td className={cn("text-right num font-medium", pnlAfter === null ? "" : pnlAfter < 0 ? "text-loss" : "text-gain")}>
-                      {pnlAfter === null ? "—" : usd(pnlAfter, { sign: true })}
-                      {p.view && <div className="text-[11px] font-normal text-ink-3" title={`Borrow fee accrued ${usd(p.view.borrowFee)} (included) · close fee ${usd(p.view.closeFee)} (charged on close)`}>fees {usd(p.view.borrowFee + p.view.closeFee)}</div>}
-                    </Td>
-                    <Td className="text-right num text-loss">{p.view?.liquidationPrice ? price(p.view.liquidationPrice, p.asset) : "—"}</Td>
-                    <Td className="text-right">
-                      <div className="flex justify-end gap-1.5">
-                        <Link href={`/app/markets?asset=${p.asset}`} title={`Find protection for this ${p.asset} ${p.side}`}><Button size="sm" variant="secondary" aria-label="Protect"><ShieldCheck className="h-3.5 w-3.5" /></Button></Link>
-                        <Button size="sm" variant="ghost" onClick={() => onClose(p)}>Close</Button>
-                      </div>
-                    </Td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </Panel>
   );
 }
 

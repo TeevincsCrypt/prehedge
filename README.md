@@ -32,7 +32,7 @@ TRADE  →  IDENTIFY RISK  →  FIND HEDGE  →  PURCHASE PROTECTION  →  MONIT
 | Fee sponsorship | ✅ devnet only | Relayer that co-signs **only** as fee/rent payer for pm-AMM swap and claim txs (policy unit-tested). Never enabled on mainnet |
 | PRE-HEDGE markets + Pyth resolver | ✅ code, devnet | `scripts/create-markets.cjs` and `scripts/resolve-markets.cjs` (devnet; mainnet markets would need real USDC liquidity) |
 | Perps trading (Jupiter Perpetuals) | ✅ mainnet | **Trade** page: open/close SOL, ETH, BTC longs and shorts with USDC (1.1–50x). One user-signed *market request* per trade (built from Jupiter's on-chain IDL, no SDK); Jupiter keepers fill it at their oracle price within ~1 s or refund it. Open & close requests simulated successfully on mainnet; the builder reproduces a real request byte for byte |
-| Verified positions | ✅ mainnet | Your Jupiter position accounts are read on-chain (size, entry, collateral, borrow fee, estimated liquidation) and feed Exposure, the hedge engine and the simulator as **verified on-chain**. Positions you type in stay labelled "Manual" |
+| Verified positions | ✅ mainnet | Your Jupiter position accounts are read on-chain (size, entry, collateral, borrow fee, estimated liquidation) and feed the positions table on Trade, Overview, the hedge engine and the simulator as **verified on-chain**. Positions you type in stay labelled "Manual" |
 | Live marks | ✅ mainnet | Jupiter's Doves oracle accounts (what Jupiter executes at, updated every second) are used when fresher than Pyth's push feeds, and labelled as such |
 
 ---

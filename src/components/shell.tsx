@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
-  Activity,
   CandlestickChart,
   ChevronDown,
   Copy,
@@ -33,7 +32,6 @@ import { useAppStore } from "@/lib/store";
 export const NAV = [
   { href: "/app", label: "Overview", icon: LayoutDashboard },
   { href: "/app/trade", label: "Trade", icon: CandlestickChart },
-  { href: "/app/exposure", label: "Exposure", icon: Activity },
   { href: "/app/markets", label: "Markets", icon: Store },
   { href: "/app/simulator", label: "Simulator", icon: SlidersHorizontal },
   { href: "/app/protection", label: "Protection", icon: ShieldCheck },
@@ -59,7 +57,6 @@ function useIsActive() {
 
 function NavLinks() {
   const isActive = useIsActive();
-  const positions = useAppStore((s) => s.positions.length);
   return (
     <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
       {NAV.map((n) => {
@@ -76,9 +73,6 @@ function NavLinks() {
           >
             <n.icon className="hidden h-[15px] w-[15px] xl:block" />
             {n.label}
-            {n.href === "/app/exposure" && positions > 0 && (
-              <span className={cn("rounded-md px-1.5 text-[11px] num", active ? "bg-white/20" : "bg-brand-50 text-brand-600")}>{positions}</span>
-            )}
           </Link>
         );
       })}

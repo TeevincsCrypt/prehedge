@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // The pm-AMM SDK and Anchor are CJS/ESM hybrids; let Next bundle them for the browser.
   transpilePackages: ["@pm-amm/sdk"],
+  // The Exposure page was merged into Trade (positions, manual positions, stress scenarios).
+  async redirects() {
+    return [{ source: "/app/exposure", destination: "/app/trade", permanent: true }];
+  },
   async headers() {
     return [
       {

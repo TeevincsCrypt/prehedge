@@ -11,7 +11,7 @@ Legend: ✅ done & verified · 🟡 done, awaiting external dependency · ⬜ no
 ## Phase 2: core product
 - ✅ Landing page (live preview, live stats)
 - ✅ Wallet Adapter (Phantom, Solflare, Standard) + devnet demo wallet
-- ✅ Overview dashboard, Exposure management, risk calculations
+- ✅ Overview dashboard, position management (on Trade), risk calculations
 - ✅ Hedge discovery (filters: asset, type, expiry, probability, liquidity, terms)
 - ✅ What-if simulator (slider, presets, basis-risk override)
 
@@ -51,7 +51,8 @@ Legend: ✅ done & verified · 🟡 done, awaiting external dependency · ⬜ no
 - ✅ Keeper behaviour traced on real requests (filled in 0–1 s; refunds via closePositionRequest)
 - ✅ Open long, open short and close requests simulated successfully on mainnet through `/api/rpc`
 - ✅ Trade page (market cards, order ticket, preview chart with protection, positions table, close dialog)
-- ✅ On-chain positions feed Exposure / Overview / hedge engine as "verified on-chain"
+- ✅ On-chain positions feed the Trade positions table / Overview / hedge engine as "verified on-chain"
+- ✅ Exposure tab merged into Trade: one positions table (Jupiter + manual), stress scenarios per row, engine settings dialog; `/app/exposure` redirects (308) to `/app/trade`
 - ⬜ First real signed perp trade from the UI (needs a wallet with USDC + SOL)
 
 ## Phase 6: testing

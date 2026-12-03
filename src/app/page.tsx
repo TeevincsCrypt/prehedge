@@ -98,7 +98,7 @@ function Hero() {
           </div>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12.5px] text-ink-3">
             <span className="flex items-center gap-1.5"><BadgeCheck className="h-4 w-4 text-gain" /> Real pm-AMM trades, signed by you</span>
-            <span className="flex items-center gap-1.5"><Activity className="h-4 w-4 text-brand" /> Pyth prices read on-chain</span>
+            <span className="flex items-center gap-1.5"><Activity className="h-4 w-4 text-brand" /> Live prices read on-chain</span>
             <span className="flex items-center gap-1.5"><Zap className="h-4 w-4 text-violet" /> {IS_MAINNET ? "Real USDC, your own wallet" : "1-tap demo wallet"}</span>
           </div>
         </div>
