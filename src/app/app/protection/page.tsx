@@ -145,7 +145,7 @@ function HoldingRow({ h }: { h: Holding }) {
   }
 
   const statusPill =
-    h.status === "active" ? <Pill tone="violet" dot>Active</Pill> : h.status === "awaiting-resolution" ? <Pill tone="warn" dot>Awaiting resolution</Pill> : h.status === "won" ? <Pill tone="gain" dot>Won</Pill> : <Pill tone="loss" dot>Lost</Pill>;
+    h.status === "active" ? <Pill tone="violet" dot>Active</Pill> : h.status === "awaiting-resolution" ? <Pill tone="warn" dot>{h.market.tripped ? "Touched · awaiting resolution" : "Awaiting resolution"}</Pill> : h.status === "won" ? <Pill tone="gain" dot>Won</Pill> : <Pill tone="loss" dot>Lost</Pill>;
 
   return (
     <tr className="align-top">

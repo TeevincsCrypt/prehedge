@@ -14,6 +14,16 @@ export const CLUSTER: Cluster = process.env.NEXT_PUBLIC_CLUSTER === "devnet" ? "
 export const IS_MAINNET = CLUSTER === "mainnet-beta";
 export const NETWORK_LABEL = IS_MAINNET ? "Solana mainnet" : "Solana devnet";
 
+/**
+ * Public URLs of the two deployments of this same codebase (one built with
+ * NEXT_PUBLIC_CLUSTER=mainnet-beta, one with devnet). They power the Mainnet / Testnet switch.
+ * Two separate sites keep real-money and test state (wallet storage, positions, activity) apart.
+ */
+export const APP_URLS: Record<Cluster, string | undefined> = {
+  "mainnet-beta": process.env.NEXT_PUBLIC_MAINNET_APP_URL?.replace(/\/+$/, "") || undefined,
+  devnet: process.env.NEXT_PUBLIC_DEVNET_APP_URL?.replace(/\/+$/, "") || undefined,
+};
+
 export const COLLATERAL = {
   devnet: {
     mint: new PublicKey("3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ"),

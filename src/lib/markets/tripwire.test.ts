@@ -37,6 +37,16 @@ describe("tripwire terms", () => {
     expect(tripwireMismatch(down, { ...m, authority: "11111111111111111111111111111111" })).toMatch(/authority/);
   });
 
+  it("decodes the touch record (live data after SOL touched the −5% strike)", () => {
+    expect(down.tripped).toBeNull(); // captured before the touch
+    const after = buf(DOWN_B64);
+    Buffer.from("d3b40c98010000004902116b00000000", "hex").copy(after, 136);
+    const t = decodeTripwire("x", after)!;
+    expect(t.tripped!.price).toBeCloseTo(68.45936851, 6);
+    expect(t.tripped!.price).toBeLessThan(t.strike);
+    expect(new Date(t.tripped!.ts * 1000).toISOString()).toBe("2026-12-03T05:46:49.000Z");
+  });
+
   it("rejects other data", () => {
     const bad = buf(DOWN_B64);
     bad[116] = 7;

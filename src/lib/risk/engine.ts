@@ -229,7 +229,7 @@ export function recommend(p: PerpPosition, markets: HedgeMarket[], opts: EngineO
         level: "warn",
         text:
           m.termsSource === "oracle"
-            ? "Title says 'by' the deadline: the market may pay on a touch of the strike before expiry rather than on the closing price. The program does not publish which."
+            ? "Pays on a touch: if the price hits the strike at any time before the deadline, the program records it on-chain and the market stops trading (it pays even if the price recovers). The touch is decided by the program's price feed, not your exchange's mark."
             : "Title suggests a 'touch/by' condition; payout depends on how the creator resolves intra-period moves.",
       });
     if (m.settlement === "unspecified")

@@ -92,22 +92,31 @@ async function load(): Promise<MarketsResponse> {
     if (reg) {
       parsed = { asset: reg.asset, direction: reg.direction, strike: reg.strike, inclusive: reg.inclusive, settlement: "at-expiry" };
     } else if (twOk) {
-      parsed = { asset: twOk.asset, direction: twOk.direction, strike: twOk.strike, inclusive: false, settlement: detectSettlement(name) };
+      parsed = { asset: twOk.asset, direction: twOk.direction, strike: twOk.strike, inclusive: false, settlement: "touch" };
       const ref = impliedReference(twOk, name);
       resolutionRule =
-        `Terms stored on-chain by the tripwire program: YES if Pyth ${twOk.asset}/USD is ${twOk.direction} ${fmtUsd(twOk.strike)}` +
+        `Terms stored on-chain by the tripwire program: YES if Pyth ${twOk.asset}/USD touches ${twOk.direction === "below" ? "at or below" : "at or above"} ${fmtUsd(twOk.strike)}` +
         (ref ? ` (${ref.pct > 0 ? "+" : ""}${ref.pct}% from ${fmtUsd(ref.reference)} at market open)` : "") +
-        `. The market authority is the program's own PDA, so it resolves through the program's code, not a person's wallet ` +
-        `(the program is upgradeable by its deployer). Whether it settles on the price at the deadline or on a touch before it is not published; the program is named "tripwire".`;
+        ` at any time before the deadline. When it does, the program records the touch on-chain and withdraws the pool's liquidity; the market then awaits resolution. ` +
+        `The market authority is the program's own PDA, so resolution goes through the program's code, not a person's wallet (the program is upgradeable by its deployer).` +
+        (twOk.tripped ? ` Touched at ${fmtUsd(twOk.tripped.price)} on ${new Date(twOk.tripped.ts * 1000).toUTCString()}.` : "");
     } else if (live) {
       parsed = parseMarketTitle(name);
     }
     if (!parsed) continue;
-    if (!Number.isFinite(snapshot.lZero) || snapshot.lZero <= 0) continue;
-
-    const st = marketState(snapshot, now);
-    if (!Number.isFinite(st.price)) continue;
-    const pv = st.lEff > 0 && !st.resolved ? poolValue(st.price, st.lEff) / 1e6 : 0;
+    const tripped = twOk?.tripped ?? null;
+    const hasPool = Number.isFinite(snapshot.lZero) && snapshot.lZero > 0;
+    // A touched tripwire market has no pool any more but its tokens still matter to holders: keep it,
+    // untradeable, with YES marked at 1 (its condition has been met; payout needs the resolution).
+    if (!hasPool && !tripped) continue;
+    let yesPrice = 1;
+    let pv = 0;
+    if (hasPool) {
+      const st = marketState(snapshot, now);
+      if (!Number.isFinite(st.price)) continue;
+      yesPrice = st.price;
+      pv = st.lEff > 0 && !st.resolved ? poolValue(st.price, st.lEff) / 1e6 : 0;
+    }
 
     markets.push({
       pda,
@@ -119,8 +128,10 @@ async function load(): Promise<MarketsResponse> {
       endTs: snapshot.endTs,
       startTs: a.startTs.toNumber(),
       snapshot,
-      yesPrice: st.price,
+      yesPrice,
       poolValueUsd: pv,
+      tradable: hasPool && !snapshot.resolved && !tripped,
+      tripped: tripped ?? undefined,
       terms: parsed,
       termsSource,
       resolutionRule,

@@ -16,6 +16,10 @@
  *   104 i64  strike (raw)          112 i32 strike exponent
  *   116 u8   direction: 0 = below, 1 = above
  *   120 i64  created_ts           128 i64 end_ts
+ *   136 i64  touch price (raw, strike exponent)  144 i64 touch time — both 0 until the price
+ *            crosses the strike. Observed live on 2026-12-03: when SOL touched the −5% strike, the
+ *            program wrote these fields and withdrew all pool liquidity (WithdrawLiquidity), so the
+ *            market stops trading and waits for resolution. The markets settle on a TOUCH.
  *   remaining bytes are not decoded.
  *
  * Everything we derive is validated: unknown tags, feeds, directions, or a mismatch with the
@@ -41,6 +45,8 @@ export interface TripwireTerms {
   strike: number;
   createdTs: number;
   endTs: number;
+  /** Set once the price has crossed the strike (the YES condition has been met). */
+  tripped: { price: number; ts: number } | null;
 }
 
 const FEED_TO_ASSET = new Map(Object.entries(PYTH_FEEDS).map(([asset, f]) => [f.feedId, asset as Asset]));
@@ -67,6 +73,11 @@ export function decodeTripwire(account: string, data: Uint8Array): TripwireTerms
     strike,
     createdTs: Number(b.readBigInt64LE(120)),
     endTs: Number(b.readBigInt64LE(128)),
+    tripped: (() => {
+      const ts = Number(b.readBigInt64LE(144));
+      const px = Number(b.readBigInt64LE(136)) * Math.pow(10, expo);
+      return ts > 0 && px > 0 ? { price: px, ts } : null;
+    })(),
   };
 }
 

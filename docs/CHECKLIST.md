@@ -55,8 +55,13 @@ Legend: ✅ done & verified · 🟡 done, awaiting external dependency · ⬜ no
 - ✅ Exposure tab merged into Trade: one positions table (Jupiter + manual), stress scenarios per row, engine settings dialog; `/app/exposure` redirects (308) to `/app/trade`
 - ⬜ First real signed perp trade from the UI (needs a wallet with USDC + SOL)
 
+## Phase 5d: networks & polish
+- ✅ Mainnet / Testnet switch (two deployments of one codebase; same-page jump; RPC health dot); testnet banner
+- ✅ Official SOL / ETH / BTC token logos
+- ✅ Tripwire touch settlement confirmed on-chain (touch record + liquidity withdrawal); touched markets kept for holders, excluded from hedges
+
 ## Phase 6: testing
-- ✅ 64 unit tests (`npm test`)
+- ✅ 65 unit tests (`npm test`)
 - ✅ Production builds (webpack + Turbopack)
 - ✅ Headless-browser smoke tests of every page (no console errors)
 - 🟡 Real devnet trade via UI (see above)

@@ -23,6 +23,10 @@ export interface MarketDTO {
   termsSource: "prehedge" | "oracle" | "parsed";
   resolutionRule?: string;
   oracle?: { program: string; termsAccount: string; priceAccount: string; feedId: string };
+  /** false once the pool has no liquidity (e.g. a tripwire market after its touch) or it resolved. */
+  tradable: boolean;
+  /** Tripwire markets: the recorded touch through the strike (YES condition met). */
+  tripped?: { price: number; ts: number };
   registry?: { oracleAccount: string; createTx: string; resolution: RegistryMarket["resolution"] };
 }
 

@@ -52,7 +52,7 @@ export function useHedgeMarkets() {
     const now = Date.now() / 1000;
     return (q.data?.markets ?? [])
       // < 10 min to expiry is useless as protection (and the engine skips it too)
-      .filter((m) => !m.snapshot.resolved && m.endTs > now + 600)
+      .filter((m) => m.tradable && !m.snapshot.resolved && m.endTs > now + 600)
       .map(toHedgeMarket)
       .filter((m): m is HedgeMarket => m !== null);
   }, [q.data]);
@@ -140,7 +140,7 @@ export function useHoldings(owner: PublicKey | null | undefined) {
           ? winner === side
             ? "won"
             : "lost"
-          : m.endTs <= now
+          : m.endTs <= now || !m.tradable
             ? "awaiting-resolution"
             : "active";
         // verified cost basis: sum of collateral spent on buys of this market+side, minus sells

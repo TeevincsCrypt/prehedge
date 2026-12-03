@@ -28,6 +28,7 @@ import { useBalances, useNetworkCheck, usePrices } from "@/lib/hooks";
 import { Button, Dialog, Notice, Pill } from "@/components/ui";
 import { CLUSTER, COLLATERAL_SYMBOL, IS_MAINNET } from "@/lib/config";
 import { useAppStore } from "@/lib/store";
+import { NetworkSwitch } from "@/components/network-switch";
 
 export const NAV = [
   { href: "/app", label: "Overview", icon: LayoutDashboard },
@@ -156,6 +157,7 @@ function MobileMenu({ open, onOpenChange }: { open: boolean; onOpenChange: (o: b
               );
             })}
           </nav>
+          <NetworkSwitch block className="mt-3 md:hidden" />
           <PriceTicker className="mt-3 flex-wrap justify-center" />
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
@@ -173,7 +175,7 @@ export function TopNav() {
         <NavLinks />
         <div className="ml-auto flex items-center gap-2">
           <NavSearch className="hidden w-52 2xl:flex" />
-          <NetworkPill />
+          <NetworkSwitch className="hidden md:inline-flex" />
           <WalletButton />
           <button className="glass-soft rounded-full p-2.5 lg:hidden" onClick={() => setMenu(true)} aria-label="Open navigation">
             <Menu className="h-4 w-4" />
@@ -343,16 +345,6 @@ function MenuItem({ icon: Icon, children, ...p }: React.ButtonHTMLAttributes<HTM
       <Icon className="h-4 w-4" />
       {children}
     </button>
-  );
-}
-
-function NetworkPill() {
-  const net = useNetworkCheck();
-  const ok = net.data?.ok;
-  return (
-    <Pill tone={net.isError || ok === false ? "loss" : "neutral"} dot className="hidden md:inline-flex">
-      {net.isError ? "RPC unreachable" : ok === false ? "Wrong cluster" : CLUSTER === "devnet" ? "Devnet" : "Mainnet"}
-    </Pill>
   );
 }
 

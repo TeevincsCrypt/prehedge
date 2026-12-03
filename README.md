@@ -129,6 +129,8 @@ npm run dev                   # http://localhost:3000
 
 Use Phantom or Solflare on **Mainnet** with a little SOL (fees ≈ 0.00005 SOL per trade, plus ~0.002 SOL refundable rent per new outcome-token account) and USDC.
 
+**Mainnet and testnet side by side:** deploy this repo twice (e.g. two Vercel projects), one with `NEXT_PUBLIC_CLUSTER=mainnet-beta` and one with `NEXT_PUBLIC_CLUSTER=devnet`, and give both the two `NEXT_PUBLIC_*_APP_URL` values. Separate sites keep real-money and test state (wallet storage, positions, activity) apart; the testnet site shows a "Testnet · test tokens" banner.
+
 For the devnet test build, set `NEXT_PUBLIC_CLUSTER=devnet`: wallets in Devnet mode, a 1-tap demo wallet, mUSDC from the PREDICT faucet, and optional fee sponsorship.
 
 ### Environment variables
@@ -139,6 +141,7 @@ For the devnet test build, set `NEXT_PUBLIC_CLUSTER=devnet`: wallets in Devnet m
 | `RPC_URL` | server, **secret** | **Strongly recommended on mainnet.** Used by `/api/markets`, `/api/sponsor` and the `/api/rpc` browser relay. The public mainnet RPC rate-limits hard |
 | `NEXT_PUBLIC_RPC_URL` | public | Optional. Browser talks to this directly instead of the relay (the key is visible to everyone) |
 | `NEXT_PUBLIC_MAINNET_RPC_URL` | public | Devnet build only: read-only mainnet RPC for Pyth accounts |
+| `NEXT_PUBLIC_MAINNET_APP_URL` / `NEXT_PUBLIC_DEVNET_APP_URL` | public | URLs of the mainnet and testnet deployments. When set, the nav shows a **Mainnet / Testnet** switch that opens the same page on the other site |
 | `SPONSOR_SECRET_KEY` | server, **secret** | Devnet fee-sponsor keypair (base58 or JSON array). Leave unset to disable |
 | `BUILDER_KEYPAIR` | scripts | Path to the market-creator / resolver keypair (default `.secrets/builder-wallet.json`, gitignored) |
 
@@ -167,7 +170,7 @@ The resolver records the observed price, its `publish_time`, how late it was obs
 ## Honest limitations
 
 - **Perps run on Jupiter, not PRE-HEDGE.** PRE-HEDGE builds and you sign the request; Jupiter's keepers execute it (or refund it). Jupiter publishes no TypeScript SDK, so requests are built from its on-chain IDL. The Doves oracle layout was decoded from live accounts and is validated by feed id. Liquidation prices are PRE-HEDGE's estimate (leverage reaching Jupiter's 500x maximum); Jupiter's own figure can differ slightly. Positions from other perp venues can still be entered manually and stay labelled "Manual".
-- **The pm-AMM has no oracle.** Every market is resolved by its authority. Markets whose authority is the `tripwire` program carry Pyth terms on-chain; that program publishes no IDL, so its layout was decoded from live accounts and cross-checked (strike ±5% around one reference, direction vs. title sign, end time, authority PDA). Whether it settles at the deadline or on a touch is not published and is flagged. PRE-HEDGE's own markets use a published Pyth rule and an auditable resolver. Everything else is labelled "parsed from title".
+- **The pm-AMM has no oracle.** Every market is resolved by its authority. Markets whose authority is the `tripwire` program carry Pyth terms on-chain; that program publishes no IDL, so its layout was decoded from live accounts and cross-checked (strike ±5% around one reference, direction vs. title sign, end time, authority PDA). Settlement is on a **touch**: observed live on 2026-12-03, when SOL crossed the −5% strike the program recorded the price and time in its account and withdrew the pool's liquidity; PRE-HEDGE reads that record, stops offering the market as a hedge and shows held tokens as "Touched · awaiting resolution". PRE-HEDGE's own markets use a published Pyth rule and an auditable resolver. Everything else is labelled "parsed from title".
 - **Pyth push feeds update on deviation/heartbeat**, so BTC and ETH can be hours stale on mainnet. PRE-HEDGE then uses Jupiter's oracle (labelled); on devnet the age is shown and stale prices are flagged in the engine.
 - **Mainnet liquidity is thin.** At the time of writing there are only two live mainnet markets (SOL ±5% by Dec 4 16:00 UTC), each with only about $5–6 of pool value: a $10 order moves the price ~24 points. The engine caps price impact and the trade dialog warns. When no live markets exist, the app says so rather than inventing any.
 - **Real money.** Trades use real USDC and are final. Fees are paid by the user's wallet; there is no sponsorship on mainnet.

@@ -19,6 +19,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Logo } from "@/components/shell";
+import { NetworkSwitch } from "@/components/network-switch";
 import { IS_MAINNET, NETWORK_LABEL } from "@/lib/config";
 import { AssetMark, Button, Panel, Pill } from "@/components/ui";
 import { PayoffChart } from "@/components/payoff-chart";
@@ -66,6 +67,7 @@ function Nav() {
           )}
         </nav>
         <div className="ml-auto flex items-center gap-2">
+          <NetworkSwitch className="hidden sm:inline-flex" />
           <Link href="/app"><Button>Launch app <ArrowRight className="h-4 w-4" /></Button></Link>
         </div>
       </div>
