@@ -204,7 +204,15 @@ export function ConnectDialog({ open, onOpenChange }: { open: boolean; onOpenCha
         <button
           onClick={() => {
             onOpenChange(false);
-            setVisible(true);
+            // Open the wallet picker only after this dialog has released its scroll lock: the picker
+            // snapshots body overflow on open and restores it on close, so opening it mid-close would
+            // restore "hidden" and freeze page scrolling.
+            const started = performance.now();
+            const openWhenUnlocked = () => {
+              if (document.body.hasAttribute("data-scroll-locked") && performance.now() - started < 600) requestAnimationFrame(openWhenUnlocked);
+              else setVisible(true);
+            };
+            requestAnimationFrame(openWhenUnlocked);
           }}
           className="glass-soft flex w-full items-center gap-3 rounded-[20px] p-4 text-left hover:bg-white/70"
         >

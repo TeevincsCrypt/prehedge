@@ -168,6 +168,34 @@ export function useSigner() {
   return c;
 }
 
+/**
+ * Safety net for page scrolling. Two modal systems lock body scroll here (Radix dialogs and the
+ * wallet-adapter picker); if one restores a lock the other left behind, the page stops scrolling.
+ * Whenever body gets an inline `overflow: hidden` while no modal is actually open, clear it.
+ */
+function ScrollLockGuard() {
+  React.useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const check = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const body = document.body;
+        const modalOpen =
+          body.hasAttribute("data-scroll-locked") || !!document.querySelector(".wallet-adapter-modal, [role='dialog']");
+        if (!modalOpen && body.style.overflow === "hidden") body.style.overflow = "";
+      }, 250);
+    };
+    const obs = new MutationObserver(check);
+    obs.observe(document.body, { attributes: true, attributeFilter: ["style", "data-scroll-locked"], childList: true });
+    check();
+    return () => {
+      obs.disconnect();
+      clearTimeout(timer);
+    };
+  }, []);
+  return null;
+}
+
 export function Providers({ children }: { children: React.ReactNode }) {
   const [qc] = React.useState(
     () =>
@@ -182,6 +210,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <ConnectionProvider endpoint={endpoint} config={{ commitment: "confirmed" }}>
         <WalletProvider wallets={wallets} autoConnect>
           <WalletModalProvider>
+            <ScrollLockGuard />
             <SignerProvider>
               <TooltipProvider>{children}</TooltipProvider>
             </SignerProvider>
