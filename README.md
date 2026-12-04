@@ -4,7 +4,18 @@
 
 **Trade the upside. Hedge the downside.**
 
+<p align="center">
+  <a href="https://prehedge.vercel.app"><b>Live app (mainnet)</b></a> ·
+  <a href="https://prehedge-testnet.vercel.app"><b>Live app (testnet)</b></a> ·
+  <a href="brand/video/prehedge-demo.mp4"><b>Demo video (3:36)</b></a> ·
+  <a href="brand/video/prehedge-launch.mp4">Launch video (0:36)</a>
+</p>
+
 PRE-HEDGE lets you **trade perps and hedge them in one place** on Solana. Open a leveraged SOL, ETH or BTC position on **Jupiter Perpetuals**, and PRE-HEDGE finds and buys **event-based protection** on the **PREDICT pm-AMM**: outcome tokens that pay out when your adverse move happens.
+
+**The problem:** perp traders are one wick away from liquidation. Closing the trade kills the upside, and a stop-loss can fill at the worst price.
+**The fix:** keep the position open and buy a small outcome token that pays if the bad move happens, sized against your exact position.
+**The result:** perp + hedge in one view: what it costs, what it pays, and your combined P&L at every price.
 
 > Built for the Solana **Perps & Prediction Markets** hackathon. It targets the main track and the **PREDICT "Best use of the pm-AMM"** bounty.
 > Runs on **Solana mainnet-beta** with real USDC by default (`NEXT_PUBLIC_CLUSTER=devnet` switches to the devnet test build with mock USDC).
@@ -13,6 +24,32 @@ PRE-HEDGE lets you **trade perps and hedge them in one place** on Solana. Open a
 ```
 TRADE  →  IDENTIFY RISK  →  FIND HEDGE  →  PURCHASE PROTECTION  →  MONITOR EXPOSURE
 ```
+
+| | Link | What it is |
+|---|---|---|
+| 🟢 Mainnet | **[prehedge.vercel.app](https://prehedge.vercel.app)** | Real money: Jupiter Perps + PREDICT pm-AMM with USDC. Only on-chain positions; no demo or manual trades |
+| 🧪 Testnet | **[prehedge-testnet.vercel.app](https://prehedge-testnet.vercel.app)** | Same app on Solana devnet: 1-tap demo wallet with free test USDC and hundreds of live pm-AMM markets |
+| 🎬 Demo | [`brand/video/prehedge-demo.mp4`](brand/video/prehedge-demo.mp4) ([captions](brand/video/prehedge-demo.srt)) | Narrated walkthrough of the full flow |
+
+The **Mainnet / Testnet** switch in the top bar moves between the two sites on the same page.
+
+---
+
+## Try it in 2 minutes
+
+**Testnet (no wallet or money needed):**
+
+1. Open **[prehedge-testnet.vercel.app/app](https://prehedge-testnet.vercel.app/app)** and pick **Connect → Instant demo wallet**. It is funded with test USDC by the PREDICT faucet.
+2. **Trade → Add manual:** enter a SOL long (e.g. $1,500 at 5x). Jupiter Perps is mainnet-only, so testnet positions are entered by hand and labelled *Manual*.
+3. **Markets** (or the 🛡 button on the position): pick a "SOL below …" market and open **Hedge**. The dialog shows the exact quote, the 2% fee, price impact, the resolution terms and your combined perp + hedge result. Tick the acknowledgement and buy.
+4. **Overview** shows exposure, **Net P&L now** (perp + hedges), modelled downside and coverage. **Simulator** stress-tests it, including a "hedge doesn't pay" case.
+5. **Protection** lists every outcome token your wallet holds, read from the chain. **Sell** any of them back to the pool early, or claim when it wins.
+
+**Mainnet (real USDC):**
+
+1. Open **[prehedge.vercel.app/app/trade](https://prehedge.vercel.app/app/trade)** and connect Phantom or Solflare (a little SOL for fees, plus USDC).
+2. Open a SOL, ETH or BTC long or short. A Jupiter keeper fills it in about a second and it appears as **Verified on-chain**.
+3. **Protect this trade** lists live pm-AMM hedges for that exact position, or says plainly when none fits.
 
 ---
 
@@ -33,6 +70,10 @@ TRADE  →  IDENTIFY RISK  →  FIND HEDGE  →  PURCHASE PROTECTION  →  MONIT
 | PRE-HEDGE markets + Pyth resolver | ✅ code, devnet | `scripts/create-markets.cjs` and `scripts/resolve-markets.cjs` (devnet; mainnet markets would need real USDC liquidity) |
 | Perps trading (Jupiter Perpetuals) | ✅ mainnet | **Trade** page: open/close SOL, ETH, BTC longs and shorts with USDC (1.1–50x). One user-signed *market request* per trade (built from Jupiter's on-chain IDL, no SDK); Jupiter keepers fill it at their oracle price within ~1 s or refund it. Open & close requests simulated successfully on mainnet; the builder reproduces a real request byte for byte |
 | Verified positions | ✅ mainnet | Your Jupiter position accounts are read on-chain (size, entry, collateral, borrow fee, estimated liquidation) and feed the positions table on Trade, Overview, the hedge engine and the simulator as **verified on-chain**. Positions you type in stay labelled "Manual" |
+| Sell hedges early | ✅ | **Protection** page: sell any outcome token back to the pool before expiry with an exact quote (single or **Sell all**). Simulated on mainnet |
+| Net P&L now | ✅ | Overview: live perp P&L (Jupiter, after borrow fees) + hedges marked at their pool price, in total and per asset |
+| Touch settlement | ✅ | Touched `tripwire` markets are kept (not dropped), shown as "Touched · awaiting resolution", and no longer offered as hedges |
+| Mainnet / Testnet switch | ✅ | Two deployments of the same code; the switch opens the same page on the other network |
 | Live marks | ✅ mainnet | Jupiter's Doves oracle accounts (what Jupiter executes at, updated every second) are used when fresher than Pyth's push feeds, and labelled as such |
 
 ---
@@ -114,7 +155,7 @@ More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/PREDICT-BO
   - stale price
 
 ```bash
-npm test        # 55 tests: perp maths, quotes vs SDK, parser on real titles, oracle terms, hedge table, engine, sponsor policy
+npm test        # 69 tests: perp maths, Jupiter Perps codec on live accounts, quotes vs SDK, sell quotes, net P&L, parser on real titles, oracle terms, hedge table, engine, sponsor policy
 ```
 
 ---
@@ -141,7 +182,7 @@ For the devnet test build, set `NEXT_PUBLIC_CLUSTER=devnet`: wallets in Devnet m
 | `RPC_URL` | server, **secret** | **Strongly recommended on mainnet.** Used by `/api/markets`, `/api/sponsor` and the `/api/rpc` browser relay. The public mainnet RPC rate-limits hard |
 | `NEXT_PUBLIC_RPC_URL` | public | Optional. Browser talks to this directly instead of the relay (the key is visible to everyone) |
 | `NEXT_PUBLIC_MAINNET_RPC_URL` | public | Devnet build only: read-only mainnet RPC for Pyth accounts |
-| `NEXT_PUBLIC_MAINNET_APP_URL` / `NEXT_PUBLIC_DEVNET_APP_URL` | public | URLs of the mainnet and testnet deployments. When set, the nav shows a **Mainnet / Testnet** switch that opens the same page on the other site |
+| `NEXT_PUBLIC_MAINNET_APP_URL` / `NEXT_PUBLIC_DEVNET_APP_URL` | public | URLs of the mainnet and testnet deployments, used by the **Mainnet / Testnet** switch. Default to `https://prehedge.vercel.app` and `https://prehedge-testnet.vercel.app`; set both to `none` to hide the switch in a fork |
 | `SPONSOR_SECRET_KEY` | server, **secret** | Devnet fee-sponsor keypair (base58 or JSON array). Leave unset to disable |
 | `BUILDER_KEYPAIR` | scripts | Path to the market-creator / resolver keypair (default `.secrets/builder-wallet.json`, gitignored) |
 
@@ -172,9 +213,15 @@ The resolver records the observed price, its `publish_time`, how late it was obs
 - **Perps run on Jupiter, not PRE-HEDGE.** PRE-HEDGE builds and you sign the request; Jupiter's keepers execute it (or refund it). Jupiter publishes no TypeScript SDK, so requests are built from its on-chain IDL. The Doves oracle layout was decoded from live accounts and is validated by feed id. Liquidation prices are PRE-HEDGE's estimate (leverage reaching Jupiter's 500x maximum); Jupiter's own figure can differ slightly. Positions from other perp venues can still be entered manually and stay labelled "Manual".
 - **The pm-AMM has no oracle.** Every market is resolved by its authority. Markets whose authority is the `tripwire` program carry Pyth terms on-chain; that program publishes no IDL, so its layout was decoded from live accounts and cross-checked (strike ±5% around one reference, direction vs. title sign, end time, authority PDA). Settlement is on a **touch**: observed live on 2026-12-03, when SOL crossed the −5% strike the program recorded the price and time in its account and withdrew the pool's liquidity; PRE-HEDGE reads that record, stops offering the market as a hedge and shows held tokens as "Touched · awaiting resolution". PRE-HEDGE's own markets use a published Pyth rule and an auditable resolver. Everything else is labelled "parsed from title".
 - **Pyth push feeds update on deviation/heartbeat**, so BTC and ETH can be hours stale on mainnet. PRE-HEDGE then uses Jupiter's oracle (labelled); on devnet the age is shown and stale prices are flagged in the engine.
-- **Mainnet liquidity is thin.** At the time of writing there are only two live mainnet markets (SOL ±5% by Dec 4 16:00 UTC), each with only about $5–6 of pool value: a $10 order moves the price ~24 points. The engine caps price impact and the trade dialog warns. When no live markets exist, the app says so rather than inventing any.
+- **Mainnet liquidity is thin.** At the time of writing (December 2026) the pm-AMM has only a handful of live mainnet markets, with a few dollars of pool value each: a $10 order can move the price 20–30 points. That is why the full hedge flow is demonstrated on testnet. Seeding deeper mainnet hedge markets (`scripts/create-markets.cjs`) is the next step. The engine caps price impact and the trade dialog warns. When no live markets exist, the app says so rather than inventing any.
 - **Real money.** Trades use real USDC and are final. Fees are paid by the user's wallet; there is no sponsorship on mainnet.
 - Prediction-market positions are **not insurance** and can lose 100% of the premium.
+
+## Media
+
+- Demo walkthrough: [`brand/video/prehedge-demo.mp4`](brand/video/prehedge-demo.mp4), with captions in [`prehedge-demo.srt`](brand/video/prehedge-demo.srt). How it was made: [`brand/video/demo-src`](brand/video/demo-src). Voice: Piper TTS, LibriTTS (CC BY 4.0). Music: original.
+- Launch video: [`brand/video/prehedge-launch.mp4`](brand/video/prehedge-launch.mp4)
+- Logo and X assets: [`public/logo.svg`](public/logo.svg), [`brand/x`](brand/x)
 
 ## License
 

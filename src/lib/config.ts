@@ -18,10 +18,15 @@ export const NETWORK_LABEL = IS_MAINNET ? "Solana mainnet" : "Solana devnet";
  * Public URLs of the two deployments of this same codebase (one built with
  * NEXT_PUBLIC_CLUSTER=mainnet-beta, one with devnet). They power the Mainnet / Testnet switch.
  * Two separate sites keep real-money and test state (wallet storage, positions, activity) apart.
+ * Defaults to the official deployments; set the env vars to point a fork elsewhere ("none" hides the switch).
  */
+function appUrl(v: string | undefined, fallback: string): string | undefined {
+  const u = (v?.trim() || fallback).replace(/\/+$/, "");
+  return u === "none" ? undefined : u;
+}
 export const APP_URLS: Record<Cluster, string | undefined> = {
-  "mainnet-beta": process.env.NEXT_PUBLIC_MAINNET_APP_URL?.replace(/\/+$/, "") || undefined,
-  devnet: process.env.NEXT_PUBLIC_DEVNET_APP_URL?.replace(/\/+$/, "") || undefined,
+  "mainnet-beta": appUrl(process.env.NEXT_PUBLIC_MAINNET_APP_URL, "https://prehedge.vercel.app"),
+  devnet: appUrl(process.env.NEXT_PUBLIC_DEVNET_APP_URL, "https://prehedge-testnet.vercel.app"),
 };
 
 export const COLLATERAL = {
