@@ -253,7 +253,7 @@ function Problem() {
 
 function HowItWorks() {
   const steps = [
-    { icon: LineChart, t: "Trade", b: IS_MAINNET ? "Open a SOL, ETH or BTC perp on Jupiter Perpetuals from PRE-HEDGE (or declare one you hold elsewhere). We read size, entry and liquidation from your on-chain position." : "Declare your perp: asset, side, size, entry, leverage. We compute notional, collateral and liquidation." },
+    { icon: LineChart, t: "Trade", b: IS_MAINNET ? "Open a SOL, ETH or BTC perp on Jupiter Perpetuals from PRE-HEDGE. We read size, entry and liquidation straight from your on-chain position." : "Declare your perp: asset, side, size, entry, leverage. We compute notional, collateral and liquidation." },
     { icon: Crosshair, t: "Identify risk", b: "Deterministic downside at every price, capped at collateral after liquidation." },
     { icon: Store, t: "Find hedge", b: "The Smart Hedge Engine scans live pm-AMM markets that pay on your adverse move." },
     { icon: ShieldCheck, t: "Buy protection", b: "Exact on-chain quote, 2% fee and slippage shown. You approve and sign the pm-AMM swap." },

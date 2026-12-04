@@ -9,7 +9,7 @@ import { Button, Dialog, Field, Hint, Input, Notice, Pill, Segmented } from "@/c
 import { cn, num, pct, price, timeLeft, usd, utcDate, shortAddr } from "@/lib/format";
 import { useSigner } from "@/components/providers";
 import { useBalances, usePrices } from "@/lib/hooks";
-import { useAppStore } from "@/lib/store";
+import { useAppStore, useManualPositions } from "@/lib/store";
 import { useLivePerpPositions } from "@/lib/perps/hooks";
 import { COLLATERAL_SYMBOL, DEFAULT_SLIPPAGE_BPS, IS_MAINNET, MAX_SLIPPAGE_BPS, explorerAccount, explorerTx } from "@/lib/config";
 import { TermsPill } from "@/components/common";
@@ -50,7 +50,7 @@ export function TradeDialog({
   const { signer } = useSigner();
   const qc = useQueryClient();
   const bal = useBalances(signer?.publicKey);
-  const manualPositions = useAppStore((s) => s.positions);
+  const manualPositions = useManualPositions();
   const { asPerpPositions } = useLivePerpPositions(signer?.publicKey);
   const positions = React.useMemo(() => [...asPerpPositions, ...manualPositions], [asPerpPositions, manualPositions]);
   const upsert = useAppStore((s) => s.upsertActivity);

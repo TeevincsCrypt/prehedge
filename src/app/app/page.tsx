@@ -15,7 +15,7 @@ import { EngineSettingsButton } from "@/components/engine-settings";
 import { TradeDialog } from "@/components/trade-dialog";
 import { PositionForm } from "@/components/position-form";
 import { useAppStore, useHydrated } from "@/lib/store";
-import { explorerTx } from "@/lib/config";
+import { explorerTx, IS_MAINNET } from "@/lib/config";
 import type { Asset } from "@/lib/markets/parse";
 import type { Recommendation } from "@/lib/risk/engine";
 
@@ -63,9 +63,13 @@ export default function Overview() {
       title={`${greeting()}, trader`}
       subtitle={today}
       actions={
-        <Button variant="secondary" className="hidden sm:inline-flex" onClick={() => setAddOpen(true)}>
-          <Plus className="h-4 w-4" /> Add position
-        </Button>
+        IS_MAINNET ? (
+          <Link href="/app/trade" className="hidden sm:inline-flex"><Button variant="secondary"><Plus className="h-4 w-4" /> Open a perp</Button></Link>
+        ) : (
+          <Button variant="secondary" className="hidden sm:inline-flex" onClick={() => setAddOpen(true)}>
+            <Plus className="h-4 w-4" /> Add position
+          </Button>
+        )
       }
     >
       {/* KPI strip */}
@@ -117,12 +121,16 @@ export default function Overview() {
             <Empty
               icon={Layers}
               title="No exposure yet"
-              body="Declare a perpetual position to see its risk profile and matching pm-AMM protection."
+              body={IS_MAINNET ? "Open a perp on the Trade page (Jupiter Perpetuals). Your on-chain positions appear here with their risk profile and matching pm-AMM protection." : "Declare a perpetual position to see its risk profile and matching pm-AMM protection."}
               action={
-                <div className="flex flex-wrap justify-center gap-2">
-                  <Button onClick={() => setAddOpen(true)}><Plus className="h-4 w-4" /> Add position</Button>
-                  <ExampleButton />
-                </div>
+                IS_MAINNET ? (
+                  <Link href="/app/trade"><Button><Plus className="h-4 w-4" /> Open a perp</Button></Link>
+                ) : (
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <Button onClick={() => setAddOpen(true)}><Plus className="h-4 w-4" /> Add position</Button>
+                    <ExampleButton />
+                  </div>
+                )
               }
             />
           )}
@@ -208,7 +216,7 @@ export default function Overview() {
       </div>
 
       <TradeDialog open={!!trade} onOpenChange={(o) => !o && setTrade(null)} market={trade?.market ?? null} defaultSide={trade?.side} defaultAmount={trade?.cost} />
-      <PositionForm open={addOpen} onOpenChange={setAddOpen} />
+      {!IS_MAINNET && <PositionForm open={addOpen} onOpenChange={setAddOpen} />}
     </AppShell>
   );
 }

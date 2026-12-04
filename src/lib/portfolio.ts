@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import { useSigner } from "@/components/providers";
 import { useHedgeMarkets, useHoldings, usePrices, type Holding } from "@/lib/hooks";
-import { useAppStore } from "@/lib/store";
+import { useAppStore, useManualPositions } from "@/lib/store";
 import { collateral, perpPnl, type PerpPosition } from "@/lib/risk/perp";
 import { combinedAt, type HedgeLeg } from "@/lib/risk/hedge";
 import { recommend, stressPriceFor, type Recommendation } from "@/lib/risk/engine";
@@ -40,7 +40,7 @@ export interface AssetRisk {
 }
 
 export function usePortfolio() {
-  const manualPositions = useAppStore((s) => s.positions);
+  const manualPositions = useManualPositions();
   const settings = useAppStore((s) => s.settings);
   const { prices } = usePrices();
   const { signer } = useSigner();

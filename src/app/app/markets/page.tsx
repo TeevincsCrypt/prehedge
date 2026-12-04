@@ -6,7 +6,7 @@ import { AppShell } from "@/components/shell";
 import { AssetMark, Button, Empty, Hint, Notice, Panel, Pill, Segmented, Skeleton, Td, Th } from "@/components/ui";
 import { TradeDialog } from "@/components/trade-dialog";
 import { useHedgeMarkets, usePrices } from "@/lib/hooks";
-import { useAppStore } from "@/lib/store";
+import { useAppStore, useManualPositions } from "@/lib/store";
 import { cn, price, timeLeft, usd, utcDate, ago } from "@/lib/format";
 import { COLLATERAL_SYMBOL, NETWORK_LABEL, explorerAccount } from "@/lib/config";
 import { TermsPill } from "@/components/common";
@@ -25,7 +25,7 @@ function MarketsInner() {
   const sp = useSearchParams();
   const { hedge, isLoading, error, data, refetch, isFetching } = useHedgeMarkets();
   const { prices } = usePrices();
-  const positions = useAppStore((s) => s.positions);
+  const positions = useManualPositions();
   const [q, setQ] = React.useState(sp.get("q") ?? "");
   const [asset, setAsset] = React.useState<AssetF>((sp.get("asset") as AssetF) ?? "all");
   const [dir, setDir] = React.useState<DirF>("all");

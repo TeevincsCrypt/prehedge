@@ -9,7 +9,7 @@ import { AppShell } from "@/components/shell";
 import { AssetMark, Button, Empty, Hint, Notice, Panel, PanelHeader, Pill, Skeleton, Stat, Td, Th } from "@/components/ui";
 import { useSigner } from "@/components/providers";
 import { useHoldings, usePrices, type Holding } from "@/lib/hooks";
-import { useAppStore, useHydrated } from "@/lib/store";
+import { useAppStore, useHydrated, useManualPositions } from "@/lib/store";
 import { cn, num, pct, price, shortAddr, timeLeft, usd, utcDate } from "@/lib/format";
 import { COLLATERAL_SYMBOL, explorerAccount, explorerTx } from "@/lib/config";
 import { executeClaim, friendlyError, verifyDeltas, type TxStage } from "@/lib/pmamm/trade";
@@ -21,7 +21,7 @@ export default function ProtectionPage() {
   const hydrated = useHydrated();
   const { signer } = useSigner();
   const { holdings, isLoading } = useHoldings(signer?.publicKey);
-  const positions = useAppStore((s) => s.positions);
+  const positions = useManualPositions();
   const { prices } = usePrices();
   const active = holdings.filter((h) => h.status === "active");
   const payout = holdings.filter((h) => h.status !== "lost").reduce((s, h) => s + h.tokens, 0);

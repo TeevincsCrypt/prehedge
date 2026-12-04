@@ -2,7 +2,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { PerpPosition } from "@/lib/risk/perp";
-import { DEFAULT_SLIPPAGE_BPS } from "@/lib/config";
+import { DEFAULT_SLIPPAGE_BPS, IS_MAINNET } from "@/lib/config";
 
 export type ActivityKind = "buy" | "sell" | "claim" | "faucet" | "perp-open" | "perp-close";
 
@@ -81,4 +81,14 @@ export function useHydrated() {
   const [h, setH] = useState(false);
   useEffect(() => setH(true), []);
   return h;
+}
+
+const NO_POSITIONS: PerpPosition[] = [];
+/**
+ * Self-declared (manual) positions. Mainnet shows real, on-chain positions only, so manual ones
+ * (including any stored earlier in this browser) are ignored there; testnet keeps them.
+ */
+export function useManualPositions(): PerpPosition[] {
+  const positions = useAppStore((s) => s.positions);
+  return IS_MAINNET ? NO_POSITIONS : positions;
 }

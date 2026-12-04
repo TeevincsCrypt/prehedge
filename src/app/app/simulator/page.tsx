@@ -5,7 +5,8 @@ import { AppShell } from "@/components/shell";
 import { AssetMark, Button, Empty, Field, Hint, Input, Notice, Panel, PanelHeader, Pill, Segmented, Skeleton, Td, Th } from "@/components/ui";
 import { PayoffChart, ChartLegend } from "@/components/payoff-chart";
 import { ExampleButton } from "@/components/common";
-import { COLLATERAL_SYMBOL } from "@/lib/config";
+import { COLLATERAL_SYMBOL, IS_MAINNET } from "@/lib/config";
+import Link from "next/link";
 import { PositionForm } from "@/components/position-form";
 import { usePortfolio } from "@/lib/portfolio";
 import { useHydrated } from "@/lib/store";
@@ -93,9 +94,14 @@ export default function SimulatorPage() {
     return (
       <AppShell title="Hedge Simulator" subtitle="Move the price. Watch the protection work.">
         <Panel>
-          <Empty icon={FlaskConical} title="Add a position to simulate" body="The simulator replays your declared perp exposure against live Pyth prices and real pm-AMM hedge payouts." action={<div className="flex flex-wrap justify-center gap-2"><Button onClick={() => setFormOpen(true)}><Plus className="h-4 w-4" /> Add position</Button><ExampleButton /></div>} />
+          <Empty
+            icon={FlaskConical}
+            title={IS_MAINNET ? "Open a position to simulate" : "Add a position to simulate"}
+            body={IS_MAINNET ? "The simulator replays your on-chain Jupiter positions against live prices and real pm-AMM hedge payouts. Open a perp on the Trade page first." : "The simulator replays your declared perp exposure against live Pyth prices and real pm-AMM hedge payouts."}
+            action={IS_MAINNET ? <Link href="/app/trade"><Button><Plus className="h-4 w-4" /> Open a perp</Button></Link> : <div className="flex flex-wrap justify-center gap-2"><Button onClick={() => setFormOpen(true)}><Plus className="h-4 w-4" /> Add position</Button><ExampleButton /></div>}
+          />
         </Panel>
-        <PositionForm open={formOpen} onOpenChange={setFormOpen} />
+        {!IS_MAINNET && <PositionForm open={formOpen} onOpenChange={setFormOpen} />}
       </AppShell>
     );
 

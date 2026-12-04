@@ -1,4 +1,5 @@
 "use client";
+import { IS_MAINNET } from "@/lib/config";
 import { Button, Pill } from "@/components/ui";
 import { usePortfolio } from "@/lib/portfolio";
 import { useAppStore } from "@/lib/store";
@@ -19,6 +20,7 @@ export function ExampleButton({ className }: { className?: string }) {
   const add = useAppStore((s) => s.addPosition);
   const pf = usePortfolio();
   const spot = pf.prices.SOL?.price;
+  if (IS_MAINNET) return null; // mainnet: real on-chain positions only
   return (
     <Button
       variant="secondary"

@@ -6,7 +6,7 @@ import { AssetMark, Button, Empty, Hint, Panel, PanelHeader, Pill, Skeleton, Td,
 import { PositionForm } from "@/components/position-form";
 import { explorerAccount, IS_MAINNET } from "@/lib/config";
 import { usePrices } from "@/lib/hooks";
-import { useAppStore, useHydrated } from "@/lib/store";
+import { useAppStore, useHydrated, useManualPositions } from "@/lib/store";
 import { cn, num, pct, price, usd } from "@/lib/format";
 import { adverseScenarios, collateral, liquidationPrice, perpPnl, type PerpPosition } from "@/lib/risk/perp";
 import type { LivePerpPosition } from "@/lib/perps/hooks";
@@ -31,7 +31,7 @@ export function PositionsPanel({
   onClose: (p: LivePerpPosition) => void;
 }) {
   const hydrated = useHydrated();
-  const manual = useAppStore((s) => s.positions);
+  const manual = useManualPositions();
   const remove = useAppStore((s) => s.removePosition);
   const { prices } = usePrices();
   const [formOpen, setFormOpen] = React.useState(false);
@@ -45,8 +45,9 @@ export function PositionsPanel({
     <Panel className="overflow-hidden">
       <PanelHeader
         title="Your positions"
-        subtitle={IS_MAINNET ? "Jupiter positions are read on-chain (verified). Add positions you hold elsewhere manually." : "Declared positions (perps trading is mainnet-only). PRE-HEDGE computes their downside and matching protection."}
+        subtitle={IS_MAINNET ? "Your Jupiter Perps positions, read on-chain (verified). Mainnet shows real positions only." : "Declared positions (perps trading is mainnet-only). PRE-HEDGE computes their downside and matching protection."}
         right={
+          IS_MAINNET ? undefined : (
           <div className="flex items-center gap-1">
             {manualRows.length > 1 && (
               <Button size="sm" variant="ghost" onClick={() => { if (window.confirm(`Remove all ${manualRows.length} manual positions? (Only removes them from PRE-HEDGE; nothing on-chain changes.)`)) manualRows.forEach((p) => remove(p.id)); }}>
@@ -55,6 +56,7 @@ export function PositionsPanel({
             )}
             <Button size="sm" variant="secondary" onClick={() => { setEditing(null); setFormOpen(true); }}><Plus className="h-3.5 w-3.5" /> Add manual</Button>
           </div>
+          )
         }
       />
       {IS_MAINNET && connected && loading && live.length === 0 ? (
@@ -63,7 +65,7 @@ export function PositionsPanel({
         <Empty
           icon={CandlestickChart}
           title="No open positions"
-          body={IS_MAINNET ? (connected ? "Positions you open here (or on jup.ag with the same wallet) show up automatically, verified on-chain. Holding a perp elsewhere? Add it manually." : "Connect a wallet to see your Jupiter positions, or add a position you hold elsewhere manually.") : "Add the perp position you want to protect."}
+          body={IS_MAINNET ? (connected ? "Positions you open here (or on jup.ag with the same wallet) show up automatically, verified on-chain." : "Connect a wallet to see your Jupiter Perps positions.") : "Add the perp position you want to protect."}
         />
       ) : (
         <div className="mt-3 overflow-x-auto">
@@ -141,7 +143,7 @@ export function PositionsPanel({
           </table>
         </div>
       )}
-      <PositionForm open={formOpen} onOpenChange={setFormOpen} editing={editing} />
+      {!IS_MAINNET && <PositionForm open={formOpen} onOpenChange={setFormOpen} editing={editing} />}
     </Panel>
   );
 }
