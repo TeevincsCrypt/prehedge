@@ -71,7 +71,19 @@ export default function Overview() {
       {/* KPI strip */}
       <Panel className="grid grid-cols-2 divide-line md:grid-cols-[repeat(4,minmax(0,1fr))_220px] md:divide-x">
         <Stat icon={Briefcase} label="Perp exposure" value={usd(pf.totals.notional, { decimals: 0 })} foot={<>{pf.chainPositions.length > 0 && <Pill tone="gain">{pf.chainPositions.length} on-chain</Pill>}{pf.manualPositions.length > 0 && <Pill tone="neutral">{pf.manualPositions.length} manual</Pill>}{pf.positions.length === 0 && <span>No positions</span>}</>} hint="Sum of position notionals: Jupiter Perps positions read on-chain, plus any you declared manually." />
-        <Stat icon={CircleDollarSign} tone="violet" label="Unrealised P&L" value={<span className={pf.totals.unrealized < 0 ? "text-loss" : pf.totals.unrealized > 0 ? "text-gain" : ""}>{usd(pf.totals.unrealized, { sign: true })}</span>} foot={<span>at live Pyth prices · collateral {usd(pf.totals.collateral, { decimals: 0 })}</span>} />
+        <Stat
+          icon={CircleDollarSign}
+          tone="violet"
+          label="Net P&L (now)"
+          value={<span className={pf.totals.netNow < 0 ? "text-loss" : pf.totals.netNow > 0 ? "text-gain" : ""}>{usd(pf.totals.netNow, { sign: true })}</span>}
+          foot={
+            <span className="num">
+              perps <span className={pf.totals.unrealized < 0 ? "text-loss" : "text-gain"}>{usd(pf.totals.unrealized, { sign: true })}</span> · hedges{" "}
+              <span className={pf.totals.hedgePnl < 0 ? "text-loss" : "text-gain"}>{usd(pf.totals.hedgePnl, { sign: true })}</span>
+            </span>
+          }
+          hint={`Perps marked at the live price, plus each hedge at its current value (1 per token if won, 0 if lost, otherwise its pm-AMM price) minus what you paid (read from your confirmed transactions).${pf.totals.unknownHedgeCost ? ` ${pf.totals.unknownHedgeCost} hedge position(s) were bought outside PRE-HEDGE, so their cost is unknown and taken as their current value.` : ""}`}
+        />
         <Stat icon={TrendingDown} tone="loss" label="Modelled downside" value={<span className={pf.totals.lossAtStress > 0 ? "text-loss" : ""}>{usd(-pf.totals.lossAtStress)}</span>} foot={<span>at a {pct(pf.settings.stressMove, 0)} adverse move (or liquidation)</span>} hint="Loss if each asset moves against you by the stress amount, capped at collateral after liquidation." />
         <Stat icon={ShieldCheck} tone="gain" label="Protection payout" value={<span className={pf.totals.protectionPayout > 0 ? "text-gain" : ""}>{usd(pf.totals.protectionPayout)}</span>} foot={<span>{pf.holdings.filter((h) => h.status !== "lost").length} outcome position{pf.holdings.length === 1 ? "" : "s"} · cost {usd(pf.totals.protectionCost)}</span>} hint="Sum of outcome tokens held (each pays 1 mUSDC if its side wins). Read from your wallet on-chain." />
         <div className="col-span-2 flex items-center justify-center border-t border-line p-4 md:col-span-1 md:border-t-0">
@@ -132,6 +144,10 @@ export default function Overview() {
                   <div className="mt-1.5 flex items-center justify-between text-[11.5px] text-ink-3 num">
                     <span>covered {a.coverageAtStress === null ? "—" : pct(a.coverageAtStress, 0)}</span>
                     <span>stress loss <span className="text-loss">{usd(-a.lossAtStress, { decimals: 0 })}</span></span>
+                  </div>
+                  <div className="mt-1 flex items-center justify-between rounded-[10px] bg-panel-2 px-2.5 py-1.5 text-[11.5px] text-ink-3 num">
+                    <span>now: perp <span className={a.now.perp < 0 ? "text-loss" : "text-gain"}>{usd(a.now.perp, { sign: true })}</span> · hedge <span className={a.now.hedge < 0 ? "text-loss" : "text-gain"}>{usd(a.now.hedge, { sign: true })}</span></span>
+                    <span className="font-semibold">net <span className={a.now.net < 0 ? "text-loss" : "text-gain"}>{usd(a.now.net, { sign: true })}</span></span>
                   </div>
                 </div>
               );

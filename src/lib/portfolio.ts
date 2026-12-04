@@ -6,6 +6,7 @@ import { useAppStore } from "@/lib/store";
 import { collateral, perpPnl, type PerpPosition } from "@/lib/risk/perp";
 import { combinedAt, type HedgeLeg } from "@/lib/risk/hedge";
 import { recommend, stressPriceFor, type Recommendation } from "@/lib/risk/engine";
+import { hedgeCostNow, hedgeValueNow } from "@/lib/risk/pnl";
 import type { Asset } from "@/lib/markets/parse";
 import { useLivePerpPositions } from "@/lib/perps/hooks";
 
@@ -34,6 +35,8 @@ export interface AssetRisk {
   legs: HedgeLeg[];
   hedgeAtStress: number; // net hedge result at stress
   coverageAtStress: number | null;
+  /** Live (mark-to-market) P&L: perps at the current price, hedges at their current value. */
+  now: { perp: number; hedge: number; net: number };
 }
 
 export function usePortfolio() {
@@ -68,6 +71,9 @@ export function usePortfolio() {
           lossAtStress = Math.max(0, -ps.reduce((s, p) => s + perpPnl(p, stressPrice!), 0));
           hedgeAtStress = c.hedgePayout - c.hedgeCost;
         }
+        const perpNow = spot ? ps.reduce((s, p) => s + perpPnl(p, spot), 0) : 0;
+        const hs = holdings.filter((h) => h.market.terms?.asset === asset);
+        const hedgeNow = hs.reduce((s, h) => s + hedgeValueNow(h) - hedgeCostNow(h), 0);
         return {
           asset,
           positions: ps,
@@ -79,10 +85,11 @@ export function usePortfolio() {
           legs: ls,
           hedgeAtStress,
           coverageAtStress: lossAtStress > 0 ? Math.max(0, hedgeAtStress) / lossAtStress : null,
+          now: { perp: perpNow, hedge: hedgeNow, net: perpNow + hedgeNow },
         };
       })
       .filter((a) => a.positions.length || a.legs.length);
-  }, [positions, legs, prices, settings.stressMove]);
+  }, [positions, legs, holdings, prices, settings.stressMove]);
 
   const recommendations = useMemo(() => {
     const out: { position: PerpPosition; rec: Recommendation }[] = [];
@@ -113,7 +120,15 @@ export function usePortfolio() {
     const protectionPayout = holdings.filter((h) => h.status !== "lost").reduce((s, h) => s + h.tokens, 0);
     const protectionCost = legs.reduce((s, l) => s + l.cost, 0);
     const protectionMark = holdings.filter((h) => h.status !== "lost").reduce((s, h) => s + h.markValue, 0);
+    // Live net P&L: perps marked at the current price + hedges at their current value minus their cost.
+    const hedgeValue = holdings.reduce((s, h) => s + hedgeValueNow(h), 0);
+    const hedgeCost = holdings.reduce((s, h) => s + hedgeCostNow(h), 0);
+    const hedgePnl = hedgeValue - hedgeCost;
     return {
+      hedgeValue,
+      hedgePnl,
+      netNow: unrealized + hedgePnl,
+      unknownHedgeCost: holdings.filter((h) => h.costBasis === null).length,
       notional,
       collateral: coll,
       unrealized,
