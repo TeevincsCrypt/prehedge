@@ -7,7 +7,8 @@ import { PhantomWalletAdapter } from "@solana/wallet-adapter-phantom";
 import { SolflareWalletAdapter } from "@solana/wallet-adapter-solflare";
 import { Keypair, PublicKey, Transaction, VersionedTransaction } from "@solana/web3.js";
 import bs58 from "bs58";
-import { CLUSTER, PM_AMM_FAUCET_URL, browserRpcEndpoint } from "@/lib/config";
+import { getAssociatedTokenAddressSync } from "@solana/spl-token";
+import { CLUSTER, COLLATERAL_MINT, PM_AMM_FAUCET_URL, browserRpcEndpoint } from "@/lib/config";
 import { TooltipProvider } from "@/components/ui";
 import { useAppStore } from "@/lib/store";
 import "@solana/wallet-adapter-react-ui/styles.css";
@@ -103,7 +104,16 @@ function SignerProvider({ children }: { children: React.ReactNode }) {
         const r = await requestFaucet(kp.publicKey, "player");
         if (r.ok && r.signature) await connection.confirmTransaction(r.signature, "confirmed").catch(() => undefined);
         if (cancelled) return;
-        if (!r.ok && lamports === 0) {
+        // A demo wallet that already holds test collateral is usable even when the faucet says
+        // "come back later" (fees can be sponsored, or the trade dialog explains the missing SOL).
+        const hasCollateral = !r.ok
+          ? await connection
+              .getTokenAccountBalance(getAssociatedTokenAddressSync(COLLATERAL_MINT, kp.publicKey))
+              .then((b) => Number(b.value.amount) > 0)
+              .catch(() => false)
+          : false;
+        if (cancelled) return;
+        if (!r.ok && lamports === 0 && !hasCollateral) {
           setError(r.message);
           setStatus("error");
         } else {
