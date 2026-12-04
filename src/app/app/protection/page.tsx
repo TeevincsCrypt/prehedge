@@ -15,6 +15,7 @@ import { COLLATERAL_SYMBOL, explorerAccount, explorerTx } from "@/lib/config";
 import { executeClaim, friendlyError, verifyDeltas, type TxStage } from "@/lib/pmamm/trade";
 import { perpPnl } from "@/lib/risk/perp";
 import { sidePays } from "@/lib/risk/hedge";
+import { SellAllDialog, SellDialog } from "@/components/sell-dialog";
 
 export default function ProtectionPage() {
   const hydrated = useHydrated();
@@ -27,6 +28,9 @@ export default function ProtectionPage() {
   const mark = holdings.filter((h) => h.status !== "lost").reduce((s, h) => s + h.markValue, 0);
   const cost = holdings.reduce((s, h) => s + (h.costBasis ?? 0), 0);
   const claimable = holdings.filter((h) => h.status === "won").reduce((s, h) => s + h.tokens, 0);
+  const sellable = holdings.filter((h) => h.status === "active" && h.market.tradable);
+  const [selling, setSelling] = React.useState<Holding | null>(null);
+  const [sellAll, setSellAll] = React.useState(false);
 
   return (
     <AppShell title="My Protection" subtitle="Outcome tokens in your wallet, read from Solana — with the exposure they protect">
@@ -39,12 +43,16 @@ export default function ProtectionPage() {
           <Panel className="grid grid-cols-2 divide-line md:grid-cols-4 md:divide-x">
             <Stat icon={ShieldCheck} label="Active hedges" value={active.length} foot={<span>{holdings.length} outcome positions total</span>} />
             <Stat icon={Trophy} tone="gain" label="Max payout" value={usd(payout)} foot={<span>if every held side wins</span>} />
-            <Stat icon={Hourglass} tone="violet" label="Mark value" value={usd(mark)} foot={<span>tokens × current probability</span>} hint="Indicative only: selling back to the pool would give a quote with fee and price impact." />
+            <Stat icon={Hourglass} tone="violet" label="Mark value" value={usd(mark)} foot={<span>tokens × current probability</span>} hint="Indicative only. Use Sell on a row for the exact amount the pool would pay back (after the 2% fee and price impact)." />
             <Stat icon={CheckCircle2} tone="brand" label="Claimable now" value={usd(claimable)} foot={<span>cost basis tracked {usd(cost)}</span>} />
           </Panel>
 
           <Panel className="mt-4 overflow-hidden">
-            <PanelHeader title="Outcome positions" subtitle={`Wallet ${shortAddr(signer.publicKey.toBase58())} · ${COLLATERAL_SYMBOL} paid out 1:1 to the winning side after resolution`} />
+            <PanelHeader
+              title="Outcome positions"
+              subtitle={`Wallet ${shortAddr(signer.publicKey.toBase58())} · ${COLLATERAL_SYMBOL} paid out 1:1 to the winning side after resolution · sell back any time before expiry`}
+              right={sellable.length > 0 ? <Button size="sm" variant="secondary" onClick={() => setSellAll(true)}>Sell all ({sellable.length})</Button> : undefined}
+            />
             {isLoading ? (
               <div className="space-y-2 p-4"><Skeleton className="h-14" /><Skeleton className="h-14" /></div>
             ) : holdings.length === 0 ? (
@@ -56,7 +64,7 @@ export default function ProtectionPage() {
                     <tr><Th>Market</Th><Th>Side</Th><Th className="text-right">Tokens</Th><Th className="text-right">Cost</Th><Th className="text-right">Probability</Th><Th className="text-right">Payout</Th><Th>Expiry</Th><Th>Status</Th><Th /></tr>
                   </thead>
                   <tbody className="divide-y divide-line">
-                    {holdings.map((h) => <HoldingRow key={h.market.pda + h.side} h={h} />)}
+                    {holdings.map((h) => <HoldingRow key={h.market.pda + h.side} h={h} onSell={setSelling} />)}
                   </tbody>
                 </table>
               </div>
@@ -95,11 +103,13 @@ export default function ProtectionPage() {
           </Notice>
         </>
       )}
+      <SellDialog holding={selling} onOpenChange={(o) => !o && setSelling(null)} />
+      <SellAllDialog holdings={sellable} open={sellAll} onOpenChange={setSellAll} />
     </AppShell>
   );
 }
 
-function HoldingRow({ h }: { h: Holding }) {
+function HoldingRow({ h, onSell }: { h: Holding; onSell: (h: Holding) => void }) {
   const { connection } = useConnection();
   const { signer } = useSigner();
   const qc = useQueryClient();
@@ -167,6 +177,9 @@ function HoldingRow({ h }: { h: Holding }) {
       <Td><div>{timeLeft(h.market.endTs)}</div><div className="text-[11px] text-ink-3">{utcDate(h.market.endTs)}</div></Td>
       <Td>{statusPill}</Td>
       <Td className="text-right">
+        {h.status === "active" && h.market.tradable && (
+          <Button size="sm" variant="secondary" onClick={() => onSell(h)}>Sell</Button>
+        )}
         {h.status === "won" && stage !== "done" && (
           <Button size="sm" onClick={claim} loading={stage !== "idle" && stage !== "error"}>Claim {usd(h.tokens)}</Button>
         )}

@@ -46,7 +46,16 @@ export function PositionsPanel({
       <PanelHeader
         title="Your positions"
         subtitle={IS_MAINNET ? "Jupiter positions are read on-chain (verified). Add positions you hold elsewhere manually." : "Declared positions (perps trading is mainnet-only). PRE-HEDGE computes their downside and matching protection."}
-        right={<Button size="sm" variant="secondary" onClick={() => { setEditing(null); setFormOpen(true); }}><Plus className="h-3.5 w-3.5" /> Add manual</Button>}
+        right={
+          <div className="flex items-center gap-1">
+            {manualRows.length > 1 && (
+              <Button size="sm" variant="ghost" onClick={() => { if (window.confirm(`Remove all ${manualRows.length} manual positions? (Only removes them from PRE-HEDGE; nothing on-chain changes.)`)) manualRows.forEach((p) => remove(p.id)); }}>
+                Remove all manual
+              </Button>
+            )}
+            <Button size="sm" variant="secondary" onClick={() => { setEditing(null); setFormOpen(true); }}><Plus className="h-3.5 w-3.5" /> Add manual</Button>
+          </div>
+        }
       />
       {IS_MAINNET && connected && loading && live.length === 0 ? (
         <div className="space-y-2 p-4"><Skeleton className="h-10" /><Skeleton className="h-10" /></div>
