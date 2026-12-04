@@ -1,0 +1,6 @@
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body::before{animation:none!important}
+.glass{background:linear-gradient(155deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.74) 45%,rgba(255,255,255,.66) 100%)!important}
+.glass-soft{background:rgba(255,255,255,.62)!important}
+.glass-strong,[role="dialog"]{background:linear-gradient(160deg,#ffffff,#fbf6f2)!important}
+div[data-state][class*="inset-0"]:not([role="dialog"]),.wallet-adapter-modal-overlay{background:rgba(34,22,18,.46)!important}
