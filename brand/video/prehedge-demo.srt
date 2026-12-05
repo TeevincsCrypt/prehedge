@@ -1,120 +1,124 @@
 1
-00:00:00,050 --> 00:00:06,050
-This is PRE-HEDGE: trade perps on Solana, and hedge the downside with prediction markets.
+00:00:00,050 --> 00:00:05,658
+Meet PRE-HEDGE: trade perps on Solana, and hedge the downside with prediction markets.
 
 2
-00:00:06,964 --> 00:00:10,267
-Perp traders live one wick away from liquidation.
+00:00:06,575 --> 00:00:10,410
+If you trade perps, you're always one wick away from liquidation.
 
 3
-00:00:10,287 --> 00:00:16,098
-Closing kills the upside, and a stop-loss can fill at the worst price.
+00:00:10,430 --> 00:00:16,690
+Close early and you lose the upside. A stop-loss can fill at the worst possible price.
 
 4
-00:00:16,118 --> 00:00:22,193
-PRE-HEDGE keeps the position open and adds event-based protection from the PREDICT pm-AMM.
+00:00:16,710 --> 00:00:22,797
+PRE-HEDGE keeps your trade open, and adds protection from PREDICT's pm-AMM prediction markets.
 
 5
-00:00:22,213 --> 00:00:28,073
-Drag the price down: a live quote on a real market shows the protection kick in.
+00:00:22,817 --> 00:00:27,925
+Drag the price down: a live quote from a real market shows the hedge paying out.
 
 6
-00:00:30,751 --> 00:00:38,155
-The Trade page opens real perps on Jupiter Perpetuals: SOL, ETH and BTC, on mainnet.
+00:00:31,403 --> 00:00:38,357
+The Trade page is live on mainnet: real SOL, ETH and BTC perps on Jupiter Perpetuals.
 
 7
-00:00:38,197 --> 00:00:43,094
-Prices come from Jupiter's own oracle, with live borrow rates.
+00:00:38,377 --> 00:00:42,907
+Prices come straight from Jupiter's own oracle, with live borrow rates.
 
 8
-00:00:43,114 --> 00:00:50,955
-Choose USDC collateral and leverage. Size, entry, liquidation price and every fee are shown before you sign.
+00:00:42,927 --> 00:00:50,870
+Pick your USDC collateral and leverage. Size, liquidation price and every fee are shown before you sign.
 
 9
-00:00:50,975 --> 00:00:56,696
-The chart shows profit and loss at every price, and exactly where you'd be liquidated.
+00:00:50,890 --> 00:00:55,681
+The chart shows your P&L at any price, and exactly where you'd be liquidated.
 
 10
-00:00:56,716 --> 00:01:04,035
-Below, the Smart Hedge Engine searches every live pm-AMM market for a hedge for this exact position.
+00:00:55,701 --> 00:01:02,255
+Underneath, the Smart Hedge Engine scans every live market for protection that fits this exact trade.
 
 11
-00:01:04,055 --> 00:01:12,342
-One signature: a Jupiter keeper fills it in about a second, and the position appears here, verified on-chain.
+00:01:02,275 --> 00:01:10,271
+One signature opens the trade. A Jupiter keeper fills it in about a second, and it appears here, verified on-chain.
 
 12
-00:01:13,049 --> 00:01:23,307
-Hedges live on the PREDICT pm-AMM. Mainnet has only a few live markets today, with thin liquidity, and none fits this position.
+00:01:10,976 --> 00:01:20,976
+Hedges come from the PREDICT pm-AMM. On mainnet it's early: right now no live market fits, and the app says so instead of inventing one.
 
 13
-00:01:23,327 --> 00:01:29,129
-So for this walkthrough we switch to Testnet: same program, same app, free test tokens.
+00:01:20,996 --> 00:01:25,985
+So let's switch to Testnet: same program, same app, free test tokens.
 
 14
-00:01:29,857 --> 00:01:39,305
-Testnet has hundreds of live markets. Connect in one tap with a demo wallet, funded with test USDC.
+00:01:27,199 --> 00:01:34,620
+Testnet has hundreds of live markets. One tap connects a demo wallet, loaded with test USDC.
 
 15
-00:01:40,025 --> 00:01:49,067
-Jupiter Perps runs on mainnet only, so on testnet we enter the position by hand: a $1,500 SOL long at 5x.
+00:01:36,907 --> 00:01:45,061
+Jupiter Perps is mainnet-only, so here we enter the trade by hand: a $1,500 SOL long at 5x.
 
 16
-00:01:49,087 --> 00:01:55,714
-It's labelled Manual, never shown as verified. Expand it to see the loss at each adverse move.
+00:01:45,091 --> 00:01:51,968
+It's labelled Manual, never shown as verified. Expand it to see what each drop would cost.
 
 17
-00:01:56,444 --> 00:02:04,095
-Now the hedge. Markets lists every live pm-AMM market with a price threshold.
+00:01:52,752 --> 00:01:57,838
+Now, the hedge. Markets lists every live pm-AMM market with a price threshold.
 
 18
-00:02:04,115 --> 00:02:13,998
-Terms show how each market settles: oracle terms on-chain, a published Pyth rule, or parsed from the title.
+00:01:57,858 --> 00:02:04,804
+Each shows how it settles: Pyth terms stored on-chain, a published rule, or terms parsed from the title.
 
 19
-00:02:14,018 --> 00:02:22,451
-Opening a hedge shows the exact quote: cost, tokens, the 2% fee, price impact and the payout if it wins.
+00:02:04,824 --> 00:02:13,261
+Open a hedge for the exact quote: cost, tokens, the 2% fee, price impact, and the payout if it hits.
 
 20
-00:02:22,471 --> 00:02:28,315
-Plus the resolution terms, and your combined result at a few prices: perp plus hedge.
+00:02:13,281 --> 00:02:18,930
+You also see how it resolves, and your combined result: perp plus hedge.
 
 21
-00:02:28,335 --> 00:02:34,451
-You confirm it's a prediction-market position, not insurance, then sign one transaction.
+00:02:18,950 --> 00:02:23,843
+Confirm it's a prediction-market position, not insurance. Then buy.
 
 22
-00:02:35,159 --> 00:02:43,341
-The Overview brings it together: exposure, net P&L right now, modelled downside, and how much is covered.
+00:02:24,702 --> 00:02:32,019
+One transaction, confirmed on Solana in seconds, with the amounts verified on-chain. The hedge is live.
 
 23
-00:02:43,369 --> 00:02:49,409
-The protection profile compares P&L at expiry, with and without your hedges.
+00:02:32,724 --> 00:02:40,442
+The Overview: exposure, net P&L right now, modelled downside, and how much of it is now covered.
 
 24
-00:02:49,429 --> 00:02:55,672
-The engine is deterministic: you set the coverage target, the stress move and the max spend.
+00:02:40,462 --> 00:02:45,379
+The protection profile compares your result at expiry, with and without the hedge.
 
 25
-00:02:56,411 --> 00:03:02,640
-The Simulator stress-tests everything: normal market, moderate correction, flash crash.
+00:02:45,399 --> 00:02:51,854
+The engine is deterministic: you set the coverage target, the stress move and the max spend.
 
 26
-00:03:02,660 --> 00:03:07,139
-Force the hedge not to pay to see your basis risk, honestly.
+00:02:52,562 --> 00:02:58,827
+The Simulator stress-tests the whole position: a normal market, a correction, a flash crash.
 
 27
-00:03:07,848 --> 00:03:15,595
-Here's a testnet wallet that already holds hedges. Protection reads every outcome token from the chain.
+00:02:58,847 --> 00:03:03,466
+You can even force the hedge not to pay, to see your basis risk honestly.
 
 28
-00:03:15,615 --> 00:03:24,587
-Sell any hedge back to the pool before expiry with an exact quote, or claim 1:1 in USDC when it wins.
+00:03:04,176 --> 00:03:11,373
+Protection reads every outcome token in your wallet from the chain, including the one we just bought.
 
 29
-00:03:25,294 --> 00:03:28,782
-PRE-HEDGE. Trade the upside. Hedge the downside.
+00:03:11,393 --> 00:03:19,408
+Sell it back to the pool before expiry with an exact quote, or claim 1:1 in USDC if it wins.
 
 30
-00:03:28,802 --> 00:03:34,093
-Built on Solana, with Jupiter Perps, the PREDICT pm-AMM and Pyth.
+00:03:20,115 --> 00:03:23,452
+PRE-HEDGE. Trade the upside. Hedge the downside.
+
+31
+00:03:23,472 --> 00:03:26,467
+Try it now: prehedge.vercel.app
 

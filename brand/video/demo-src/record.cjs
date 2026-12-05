@@ -53,12 +53,15 @@ const walletMock = (pk) => `(() => {
   try { localStorage.setItem("walletName", JSON.stringify("Phantom")); } catch {}
 })();`;
 
-const store = (positions, burnerEnabled) => `(() => { try {
+const ACTIVITY = fs.existsSync(`${S}/activity.json`) ? JSON.parse(fs.readFileSync(`${S}/activity.json`, "utf8")) : [];
+const store = (positions, burnerEnabled, activity = []) => `(() => { try {
   if (!sessionStorage.getItem("__seeded")) {
-    localStorage.setItem("prehedge-v1", JSON.stringify({ state: { positions: ${JSON.stringify(positions)}, activity: [], settings: { coverageTarget: 0.5, slippageBps: 100, maxSpend: 100, stressMove: 0.15 }, burnerEnabled: ${burnerEnabled} }, version: 1 }));
+    localStorage.setItem("prehedge-v1", JSON.stringify({ state: { positions: ${JSON.stringify(positions)}, activity: ${JSON.stringify(activity)}, settings: { coverageTarget: 0.5, slippageBps: 100, maxSpend: 100, stressMove: 0.15 }, burnerEnabled: ${burnerEnabled} }, version: 1 }));
     localStorage.setItem("prehedge-burner", "${BURNER}"); localStorage.removeItem("walletName"); sessionStorage.setItem("__seeded", "1");
   } } catch {} })();`;
-const SOL_LONG = [{ id: "demo-sol-long", asset: "SOL", side: "long", sizeUsd: 1500, entryPrice: 68.2, leverage: 5, horizonDays: 7, source: "manual", createdAt: Date.now() }];
+const ENTRY = Number(process.env.ENTRY || 55.2);
+const TARGET = process.env.TARGET || "SOL<=52.00 by 2026-12-06 08:00Z";
+const SOL_LONG = [{ id: "demo-sol-long", asset: "SOL", side: "long", sizeUsd: 1500, entryPrice: ENTRY, leverage: 5, horizonDays: 7, source: "manual", createdAt: Date.now() }];
 
 function helpers(page, log, T0) {
   const now = () => Date.now() / 1000 - T0;
@@ -132,7 +135,7 @@ const SEGMENTS = [
     { say: "t6", do: async (h) => { await h.scrollToEl(h.page.getByText("Your positions").first(), 130, 1000); await h.point(h.page.getByText("Your positions").first(), 700); await h.wait(900); await h.scrollTo(0, 1200); await h.point(h.page.getByText(/One signature/).first(), 800); } },
   ]],
   ["markets_main", { url: `${MAIN}/app/markets`, settle: 5000 }, [
-    { say: "m1", do: async (h) => { await h.point(h.page.locator("tbody tr").first(), 800, 0.15, 0.5); await h.wait(600); await h.point(h.page.locator("tbody tr").first(), 900, 0.72, 0.5); } },
+    { say: "m1", do: async (h) => { await h.point(h.page.getByText(/live price-threshold markets found/).first(), 900, 0.3, 0.5); await h.wait(1200); const e = h.page.getByText(/No markets match|No live/).first(); if (await e.count()) await h.point(e, 900); else await h.point(h.page.locator("tbody tr").first(), 900, 0.2, 0.5); } },
     { say: "m2", do: async (h) => { await h.wait(900); await h.click(h.page.getByRole("radio", { name: "Testnet" }).first(), 800); await h.wait(3500); } },
   ]],
   ["connect", { url: `${TEST}/app`, settle: 4000, init: [store([], false)] }, [
@@ -141,28 +144,38 @@ const SEGMENTS = [
   ["position", { url: `${TEST}/app/trade`, settle: 4500, init: [store([], true)] }, [
     { say: "p1", do: async (h) => { await h.click(h.page.getByRole("button", { name: /Add manual/ }).first(), 800); await h.wait(700);
         await h.type(h.page.locator('label:has-text("Position size") input').first(), "1500");
-        await h.type(h.page.locator('label:has-text("Entry price") input').first(), "68.2");
+        await h.type(h.page.locator('label:has-text("Entry price") input').first(), String(ENTRY));
         await h.wait(300); await h.click(h.page.getByRole("button", { name: "Add position" }).last(), 700); } },
     { say: "p2", do: async (h) => { await h.point(h.page.getByText("Manual · self-declared").first(), 700); await h.wait(700); await h.click(h.page.locator('button[aria-label="Show stress scenarios"]').first(), 600); await h.wait(500); await h.point(h.page.getByText(/If SOL moves against/).first(), 800); } },
   ]],
   ["hedge", { url: `${TEST}/app/markets?asset=SOL`, settle: 6000, init: [store(SOL_LONG, true)] }, [
     { say: "h1", do: async (h) => { await h.scrollTo(260, 1100); await h.point(h.page.locator("tbody tr").nth(1), 800, 0.15, 0.5); await h.wait(400); await h.point(h.page.locator("tbody tr").nth(3), 800, 0.15, 0.5); } },
     { say: "h2", do: async (h) => { const t = h.page.getByText("On-chain terms", { exact: true }); if (await t.count()) { await h.point(t.first(), 800); await h.wait(1200); } await h.point(h.page.getByText("Parsed", { exact: true }).first(), 800); await h.wait(1000); } },
-    { say: "h3", do: async (h) => { await h.click(h.page.getByRole("button", { name: /^Hedge · / }).first(), 800); await h.wait(1800); await h.point(h.page.getByText("Live quote").first(), 700); await h.wait(500); await h.point(h.page.getByText(/Payout if it wins/).first(), 900); } },
+    { say: "h3", do: async (h) => { const row = h.page.locator("tbody tr", { hasText: TARGET }).first();
+        const btn = (await row.count()) ? row.getByRole("button", { name: /^Hedge · / }).first() : h.page.getByRole("button", { name: /^Hedge · YES/ }).first();
+        if (!(await row.count())) console.log("target market not found, using first YES hedge");
+        await h.scrollToEl(btn, 430, 1300); await h.click(btn, 800); await h.wait(1700);
+        const d = h.page.locator('[role="dialog"]'); await h.point(d.getByText("Live quote").first(), 700); await h.wait(500); await h.point(d.getByText(/Payout if it wins/).first(), 900); } },
     { say: "h4", do: async (h) => { const d = h.page.locator('[role="dialog"]'); await h.point(d.getByText("Resolution terms").first(), 900); await h.wait(700); const w = d.getByText(/^With your /).first(); if (await w.count()) await h.point(w, 900); } },
-    { say: "h5", do: async (h) => { const d = h.page.locator('[role="dialog"]'); await h.click(d.locator('input[type="checkbox"]').last(), 900); await h.wait(500); await h.point(d.getByRole("button", { name: /^Buy (YES|NO) for/ }), 800); await h.wait(900); await h.page.keyboard.press("Escape"); } },
+    { say: "h5", do: async (h) => { const d = h.page.locator('[role="dialog"]'); await h.click(d.locator('input[type="checkbox"]').last(), 900); await h.wait(600);
+        await h.click(d.getByRole("button", { name: /^Buy (YES|NO) for/ }), 800);
+        const t0 = Date.now(); await d.getByText(/^(Confirmed|Failed)$/).first().waitFor({ timeout: 90000 });
+        console.log("buy finished in", ((Date.now() - t0) / 1000).toFixed(1), "s:", await d.getByText(/^(Confirmed|Failed)$/).first().innerText(), "|", (await d.locator("a[href*='/tx/']").first().getAttribute("href").catch(() => null))); } },
+    { say: "h6", do: async (h) => { const d = h.page.locator('[role="dialog"]');
+        await d.getByText(/Verified on-chain: spent/).first().evaluate((el) => el.scrollIntoView({ block: "center", behavior: "smooth" })); await h.wait(900);
+        await h.point(d.getByText(/Verified on-chain: spent/).first(), 800, 0.3, 0.5); await h.wait(900); await h.point(d.getByText(/on Solscan/).first(), 800); await h.wait(900); await h.click(d.getByRole("button", { name: /Done/ }).first(), 700); } },
   ]],
-  ["overview", { url: `${TEST}/app`, settle: 7000, init: [store(SOL_LONG, true)] }, [
+  ["overview", { url: `${TEST}/app`, settle: 7000, init: [store(SOL_LONG, true, ACTIVITY)] }, [
     { say: "o1", do: async (h) => { for (const l of ["Perp exposure", "Net P&L (now)", "Modelled downside", "Coverage at stress"]) { await h.point(h.page.getByText(l, { exact: true }).first(), 650); await h.wait(650); } } },
     { say: "o2", do: async (h) => { const c = h.page.locator(".recharts-wrapper").first(); await h.point(c, 800, 0.15, 0.5); await h.point(c, 2000, 0.85, 0.5); } },
     { say: "o3", do: async (h) => { await h.click(h.page.getByRole("button", { name: "Hedge engine settings" }).first(), 900); await h.wait(1500); await h.point(h.page.getByText(/Coverage target/).first(), 700); await h.wait(1200); await h.page.keyboard.press("Escape"); } },
   ]],
-  ["simulator", { url: `${TEST}/app/simulator`, settle: 7000, init: [store(SOL_LONG, true)] }, [
+  ["simulator", { url: `${TEST}/app/simulator`, settle: 7000, init: [store(SOL_LONG, true, ACTIVITY)] }, [
     { say: "s1", do: async (h) => { for (const p of ["Normal market", "Moderate correction", "Flash crash"]) { await h.click(h.page.getByRole("button", { name: new RegExp("^" + p) }).first(), 650); await h.wait(950); } } },
     { say: "s2", do: async (h) => { await h.click(h.page.locator(`button:has-text("Doesn't pay")`).first(), 800); await h.wait(600); await h.point(h.page.getByText("Combined P&L", { exact: true }).first(), 800); } },
   ]],
-  ["protection", { url: `${TEST}/app/protection`, settle: 9000, init: [walletMock(HOLDER)] }, [
-    { say: "r1", do: async (h) => { await h.point(h.page.getByText("Max payout", { exact: true }).first(), 700); await h.wait(700); await h.point(h.page.locator("tbody tr").first(), 900, 0.2, 0.5); await h.wait(500); await h.point(h.page.locator("tbody tr").nth(2), 800, 0.2, 0.5); } },
+  ["protection", { url: `${TEST}/app/protection`, settle: 9000, init: [store(SOL_LONG, true, ACTIVITY)] }, [
+    { say: "r1", do: async (h) => { await h.point(h.page.getByText("Max payout", { exact: true }).first(), 700); await h.wait(700); await h.point(h.page.locator("tbody tr").first(), 900, 0.2, 0.5); await h.wait(700); await h.point(h.page.getByText("Exposure vs. protection").first(), 900); } },
     { say: "r2", do: async (h) => { await h.click(h.page.getByRole("button", { name: /^Sell$/ }).first(), 800); await h.wait(2600); await h.click(h.page.locator('[role="dialog"] button:has-text("50%")').first(), 700); await h.wait(1300); await h.point(h.page.getByText(/You receive/).first(), 800); } },
   ]],
   ["outro", { url: `file://${S}/cards/outro.html`, settle: 200, tail: 1500 }, [{ say: "e1" }, { say: "e2", min: 1 }]],

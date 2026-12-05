@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://prehedge.vercel.app"><b>Live app (mainnet)</b></a> ·
   <a href="https://prehedge-testnet.vercel.app"><b>Live app (testnet)</b></a> ·
-  <a href="brand/video/prehedge-demo.mp4"><b>Demo video (3:36)</b></a> ·
+  <a href="brand/video/prehedge-demo.mp4"><b>Demo video (3:29)</b></a> ·
   <a href="brand/video/prehedge-launch.mp4">Launch video (0:36)</a>
 </p>
 
@@ -219,7 +219,7 @@ The resolver records the observed price, its `publish_time`, how late it was obs
 
 ## Media
 
-- Demo walkthrough: [`brand/video/prehedge-demo.mp4`](brand/video/prehedge-demo.mp4), with captions in [`prehedge-demo.srt`](brand/video/prehedge-demo.srt). How it was made: [`brand/video/demo-src`](brand/video/demo-src). Voice: Piper TTS, LibriTTS (CC BY 4.0). Music: original.
+- Demo walkthrough: [`brand/video/prehedge-demo.mp4`](brand/video/prehedge-demo.mp4), with captions in [`prehedge-demo.srt`](brand/video/prehedge-demo.srt). How it was made: [`brand/video/demo-src`](brand/video/demo-src). Voice: Kokoro TTS (Apache 2.0). Music: original.
 - Launch video: [`brand/video/prehedge-launch.mp4`](brand/video/prehedge-launch.mp4)
 - Logo and X assets: [`public/logo.svg`](public/logo.svg), [`brand/x`](brand/x)
 

@@ -2,161 +2,166 @@
  "intro": [
   {
    "id": "i1",
-   "cap": "This is PRE-HEDGE: trade perps on Solana, and hedge the downside with prediction markets.",
-   "say": "This is Pre-Hedge. Trade perps on Solana, and hedge the downside with prediction markets."
+   "cap": "Meet PRE-HEDGE: trade perps on Solana, and hedge the downside with prediction markets.",
+   "say": "Meet Pre-Hedge. Trade perps on Solana, and hedge the downside with prediction markets."
   }
  ],
  "landing": [
   {
    "id": "l1",
-   "cap": "Perp traders live one wick away from liquidation.",
-   "say": "Perp traders live one wick away from liquidation."
+   "cap": "If you trade perps, you're always one wick away from liquidation.",
+   "say": "If you trade perps, you're always one wick away from liquidation."
   },
   {
    "id": "l2",
-   "cap": "Closing kills the upside, and a stop-loss can fill at the worst price.",
-   "say": "Closing the position kills the upside, and a stop loss can fill at the worst possible price."
+   "cap": "Close early and you lose the upside. A stop-loss can fill at the worst possible price.",
+   "say": "Close early, and you give up the upside. Set a stop loss, and it can fill at the worst possible price."
   },
   {
    "id": "l3",
-   "cap": "PRE-HEDGE keeps the position open and adds event-based protection from the PREDICT pm-AMM.",
-   "say": "Pre-Hedge keeps your position open, and adds event-based protection from the Predict P M A M M."
+   "cap": "PRE-HEDGE keeps your trade open, and adds protection from PREDICT's pm-AMM prediction markets.",
+   "say": "Pre-Hedge keeps your trade open, and adds protection from Predict's P-M-A-M-M prediction markets."
   },
   {
    "id": "l4",
-   "cap": "Drag the price down: a live quote on a real market shows the protection kick in.",
-   "say": "Drag the price down, and a live quote on a real market shows the protection kick in."
+   "cap": "Drag the price down: a live quote from a real market shows the hedge paying out.",
+   "say": "Drag the price down, and a live quote from a real market shows the hedge paying out."
   }
  ],
  "trade": [
   {
    "id": "t1",
-   "cap": "The Trade page opens real perps on Jupiter Perpetuals: SOL, ETH and BTC, on mainnet.",
-   "say": "On the Trade page, you open real perps on Jupiter Perpetuals. Sol, eth and bitcoin, on mainnet."
+   "cap": "The Trade page is live on mainnet: real SOL, ETH and BTC perps on Jupiter Perpetuals.",
+   "say": "This is the Trade page, live on mainnet. Real sol, eth, and bitcoin perps, on Jupiter Perpetuals."
   },
   {
    "id": "t2",
-   "cap": "Prices come from Jupiter's own oracle, with live borrow rates.",
-   "say": "Prices come from Jupiter's own oracle, with live borrow rates."
+   "cap": "Prices come straight from Jupiter's own oracle, with live borrow rates.",
+   "say": "Prices come straight from Jupiter's own oracle, with live borrow rates."
   },
   {
    "id": "t3",
-   "cap": "Choose USDC collateral and leverage. Size, entry, liquidation price and every fee are shown before you sign.",
-   "say": "Choose your U S D C collateral and leverage. Size, entry, the liquidation price and every fee are shown before you sign."
+   "cap": "Pick your USDC collateral and leverage. Size, liquidation price and every fee are shown before you sign.",
+   "say": "Pick your U S D C collateral and leverage. The size, the liquidation price, and every fee, are shown before you sign."
   },
   {
    "id": "t4",
-   "cap": "The chart shows profit and loss at every price, and exactly where you'd be liquidated.",
-   "say": "The chart shows your profit and loss at every price, and exactly where you would be liquidated."
+   "cap": "The chart shows your P&L at any price, and exactly where you'd be liquidated.",
+   "say": "The chart shows your P and L at any price, and exactly where you'd be liquidated."
   },
   {
    "id": "t5",
-   "cap": "Below, the Smart Hedge Engine searches every live pm-AMM market for a hedge for this exact position.",
-   "say": "Below, the Smart Hedge Engine searches every live P M A M M market for a hedge for this exact position."
+   "cap": "Underneath, the Smart Hedge Engine scans every live market for protection that fits this exact trade.",
+   "say": "Underneath, the Smart Hedge Engine scans every live market, for protection that fits this exact trade."
   },
   {
    "id": "t6",
-   "cap": "One signature: a Jupiter keeper fills it in about a second, and the position appears here, verified on-chain.",
-   "say": "You sign once. A Jupiter keeper fills the order in about a second, and the position appears here, verified on-chain."
+   "cap": "One signature opens the trade. A Jupiter keeper fills it in about a second, and it appears here, verified on-chain.",
+   "say": "One signature opens the trade. A Jupiter keeper fills it in about a second, and it shows up right here, verified on-chain."
   }
  ],
  "markets_main": [
   {
    "id": "m1",
-   "cap": "Hedges live on the PREDICT pm-AMM. Mainnet has only a few live markets today, with thin liquidity, and none fits this position.",
-   "say": "Hedges live on the Predict P M A M M. Mainnet has only a few live markets today, with thin liquidity, and none fits this position."
+   "cap": "Hedges come from the PREDICT pm-AMM. On mainnet it's early: right now no live market fits, and the app says so instead of inventing one.",
+   "say": "The hedges come from Predict's P-M-A-M-M. On mainnet, it's still early. Right now, no live market fits, and the app tells you so, instead of inventing one."
   },
   {
    "id": "m2",
-   "cap": "So for this walkthrough we switch to Testnet: same program, same app, free test tokens.",
-   "say": "So for this walkthrough, we switch to testnet. Same program, same app, free test tokens."
+   "cap": "So let's switch to Testnet: same program, same app, free test tokens.",
+   "say": "So, let's switch to testnet. Same program, same app, free test tokens."
   }
  ],
  "connect": [
   {
    "id": "c1",
-   "cap": "Testnet has hundreds of live markets. Connect in one tap with a demo wallet, funded with test USDC.",
-   "say": "Testnet has hundreds of live markets. Connect in one tap with a demo wallet, funded with test U S D C by the Predict faucet."
+   "cap": "Testnet has hundreds of live markets. One tap connects a demo wallet, loaded with test USDC.",
+   "say": "Testnet has hundreds of live markets. One tap connects a demo wallet, already loaded with test U S D C."
   }
  ],
  "position": [
   {
    "id": "p1",
-   "cap": "Jupiter Perps runs on mainnet only, so on testnet we enter the position by hand: a $1,500 SOL long at 5x.",
-   "say": "Jupiter Perps runs on mainnet only, so on testnet we enter the position by hand. A fifteen hundred dollar sol long, at five x."
+   "cap": "Jupiter Perps is mainnet-only, so here we enter the trade by hand: a $1,500 SOL long at 5x.",
+   "say": "Jupiter Perps only runs on mainnet, so here, we enter the trade by hand. A fifteen hundred dollar sol long, at five x."
   },
   {
    "id": "p2",
-   "cap": "It's labelled Manual, never shown as verified. Expand it to see the loss at each adverse move.",
-   "say": "It's labelled manual, and never shown as verified. Expand it to see the loss at each adverse move."
+   "cap": "It's labelled Manual, never shown as verified. Expand it to see what each drop would cost.",
+   "say": "It's clearly labelled manual, and never shown as verified. Expand it, to see what each drop would cost you."
   }
  ],
  "hedge": [
   {
    "id": "h1",
-   "cap": "Now the hedge. Markets lists every live pm-AMM market with a price threshold.",
-   "say": "Now, the hedge. The Markets page lists every live P M A M M market with a price threshold."
+   "cap": "Now, the hedge. Markets lists every live pm-AMM market with a price threshold.",
+   "say": "Now, the hedge. The Markets page lists every live market with a price threshold."
   },
   {
    "id": "h2",
-   "cap": "Terms show how each market settles: oracle terms on-chain, a published Pyth rule, or parsed from the title.",
-   "say": "The terms show how each market settles. Oracle terms stored on-chain, a published pith rule, or terms parsed from the title, which carry more risk."
+   "cap": "Each shows how it settles: Pyth terms stored on-chain, a published rule, or terms parsed from the title.",
+   "say": "Each one shows how it settles. Pith terms stored on-chain, a published rule, or terms parsed from the title."
   },
   {
    "id": "h3",
-   "cap": "Opening a hedge shows the exact quote: cost, tokens, the 2% fee, price impact and the payout if it wins.",
-   "say": "Opening a hedge shows the exact quote. The cost, the tokens, the two percent fee, the price impact, and the payout if it wins."
+   "cap": "Open a hedge for the exact quote: cost, tokens, the 2% fee, price impact, and the payout if it hits.",
+   "say": "Open a hedge, and you get the exact quote. The cost, the tokens, the two percent fee, the price impact, and the payout if it hits."
   },
   {
    "id": "h4",
-   "cap": "Plus the resolution terms, and your combined result at a few prices: perp plus hedge.",
-   "say": "Plus the resolution terms, and your combined result at a few prices. Perp, plus hedge."
+   "cap": "You also see how it resolves, and your combined result: perp plus hedge.",
+   "say": "You also see exactly how it resolves, and your combined result. Perp, plus hedge."
   },
   {
    "id": "h5",
-   "cap": "You confirm it's a prediction-market position, not insurance, then sign one transaction.",
-   "say": "You confirm it's a prediction market position, not insurance. Then you sign one transaction."
+   "cap": "Confirm it's a prediction-market position, not insurance. Then buy.",
+   "say": "Confirm that it's a prediction market position, not insurance. Then, buy."
+  },
+  {
+   "id": "h6",
+   "cap": "One transaction, confirmed on Solana in seconds, with the amounts verified on-chain. The hedge is live.",
+   "say": "One transaction, confirmed on Solana in seconds, with the amounts verified on-chain. The hedge is live."
   }
  ],
  "overview": [
   {
    "id": "o1",
-   "cap": "The Overview brings it together: exposure, net P&L right now, modelled downside, and how much is covered.",
-   "say": "The Overview brings it all together. Your exposure, your net P and L right now, the modelled downside, and how much of it is covered."
+   "cap": "The Overview: exposure, net P&L right now, modelled downside, and how much of it is now covered.",
+   "say": "Back on the Overview. Your exposure, your net P and L right now, the modelled downside, and how much of it is now covered."
   },
   {
    "id": "o2",
-   "cap": "The protection profile compares P&L at expiry, with and without your hedges.",
-   "say": "The protection profile compares your P and L at expiry, with and without your hedges."
+   "cap": "The protection profile compares your result at expiry, with and without the hedge.",
+   "say": "The protection profile compares your result at expiry, with and without the hedge."
   },
   {
    "id": "o3",
    "cap": "The engine is deterministic: you set the coverage target, the stress move and the max spend.",
-   "say": "The hedge engine is deterministic. You set the coverage target, the stress move, and the maximum spend."
+   "say": "And the engine is fully deterministic. You set the coverage target, the stress move, and the max spend."
   }
  ],
  "simulator": [
   {
    "id": "s1",
-   "cap": "The Simulator stress-tests everything: normal market, moderate correction, flash crash.",
-   "say": "The simulator stress tests everything. Normal market. Moderate correction. Flash crash."
+   "cap": "The Simulator stress-tests the whole position: a normal market, a correction, a flash crash.",
+   "say": "The Simulator stress tests the whole position. A normal market. A correction. A flash crash."
   },
   {
    "id": "s2",
-   "cap": "Force the hedge not to pay to see your basis risk, honestly.",
-   "say": "And you can force the hedge not to pay, to see your basis risk honestly."
+   "cap": "You can even force the hedge not to pay, to see your basis risk honestly.",
+   "say": "You can even force the hedge not to pay, to see your basis risk, honestly."
   }
  ],
  "protection": [
   {
    "id": "r1",
-   "cap": "Here's a testnet wallet that already holds hedges. Protection reads every outcome token from the chain.",
-   "say": "Here's a testnet wallet that already holds hedges. The Protection page reads every outcome token straight from the chain."
+   "cap": "Protection reads every outcome token in your wallet from the chain, including the one we just bought.",
+   "say": "The Protection page reads every outcome token in your wallet, straight from the chain. Including the one we just bought."
   },
   {
    "id": "r2",
-   "cap": "Sell any hedge back to the pool before expiry with an exact quote, or claim 1:1 in USDC when it wins.",
-   "say": "You can sell any hedge back to the pool before expiry, with an exact quote. Or claim one to one in U S D C when it wins."
+   "cap": "Sell it back to the pool before expiry with an exact quote, or claim 1:1 in USDC if it wins.",
+   "say": "Sell it back to the pool any time before expiry, with an exact quote. Or claim one to one in U S D C, if it wins."
   }
  ],
  "outro": [
@@ -167,8 +172,8 @@
   },
   {
    "id": "e2",
-   "cap": "Built on Solana, with Jupiter Perps, the PREDICT pm-AMM and Pyth.",
-   "say": "Built on Solana, with Jupiter Perps, the Predict P M A M M, and pith."
+   "cap": "Try it now: prehedge.vercel.app",
+   "say": "Try it now, at prehedge dot vercel dot app."
   }
  ]
 }

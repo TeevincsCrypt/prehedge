@@ -12,3 +12,6 @@ h2 em { font-style: normal; color: #f2552c; }
 .small { position: absolute; bottom: 92px; left: 0; right: 0; text-align: center; font-size: 15px; color: #9a968f; animation: up .8s 1.1s both; }
 @keyframes pop { from { transform: scale(.3) rotate(-30deg); opacity: 0; filter: blur(12px); } to { transform: none; opacity: 1; } }
 @keyframes up { from { transform: translateY(30px); opacity: 0; filter: blur(8px); } to { transform: none; opacity: 1; filter: none; } }
+.url{margin-top:34px;animation:up .8s 1.05s cubic-bezier(.2,.9,.2,1) both;display:flex;flex-direction:column;align-items:center;gap:8px}
+.url b{font-size:46px;font-weight:700;letter-spacing:-.02em;color:#f2552c}
+.url span{font-size:24px;color:rgba(34,22,18,.6)}
