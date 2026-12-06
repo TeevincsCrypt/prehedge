@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REC = os.path.join(HERE, "rec")
 OUT = os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
-SEGS = ["intro", "landing", "trade", "markets_main", "connect", "position", "hedge", "overview", "simulator", "protection", "outro"]
+SEGS = ["pitch", "landing", "trade", "markets_main", "connect", "position", "hedge", "overview", "simulator", "protection", "outro"]
 HOLD = 0.6      # freeze the last frame of each segment this long (breathing room)
 XF = 0.4        # crossfade between segments
 VO_DELAY = 0.25 # voice starts just after its caption appears
@@ -66,9 +66,10 @@ if "--audio-only" not in sys.argv:
     print("video ok")
 
 # ---------------------------------------------------------------- events on the final timeline
-vo_events, clicks, keys = [], [], []
+vo_events, clicks, keys, scene_ts = [], [], [], {}
 for s in SEGS:
     for e in metas[s]["log"]:
+        if e["type"] == "scene": scene_ts[e["id"]] = starts[s] + e["t"]
         at = starts[s] + e["t"]
         if e["type"] == "vo": vo_events.append((at + VO_DELAY, e["id"]))
         elif e["type"] == "click": clicks.append(at)
@@ -140,7 +141,7 @@ CH = [
 SW = 0.6  # swing ratio for 8ths
 def eighth(b, k): return b + (k * BEAT if k == 0 else SW * BEAT)
 
-drums_from = starts["landing"]
+drums_from = scene_ts.get("brand", starts["landing"]) - 0.1
 drums_to = starts["outro"] + 0.2
 bar_i, tb = 0, 0.0
 while tb < TOTAL:
@@ -215,6 +216,8 @@ for c in clicks: put(click_sfx(), c, 0.32)
 for kk in keys: put(key_sfx(), kk, 0.22, pan=rng.uniform(-0.2, 0.2))
 for s in SEGS[1:]:
     put(whoosh(0.6), starts[s] - 0.1, 0.10, pan=0.0)
+for k, t in scene_ts.items():
+    if k != "wick": put(whoosh(0.5), t - 0.15, 0.08, pan=0.0)
 
 mix = music + sfx + np.stack([voice, voice]) * 0.95
 peak = np.max(np.abs(mix))

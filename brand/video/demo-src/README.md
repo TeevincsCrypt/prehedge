@@ -1,6 +1,6 @@
 # Demo walkthrough sources
 
-How `brand/video/prehedge-demo.mp4` (3:29, 1080p30, −14 LUFS) was made. Nothing in here is used by the app.
+How `brand/video/prehedge-demo.mp4` (4:27, 1080p30, −14 LUFS) was made. It opens with a ~1-minute pitch (`gen_pitch.py` → `cards/pitch.html`, recorded by `record-pitch.cjs`), then the product walkthrough. Nothing in here is used by the app.
 
 1. **Voiceover:** `tts.py` speaks each line of `script.json` ("say") with [Kokoro TTS](https://github.com/thewh1teagle/kokoro-onnx) (Apache 2.0), voice `af_heart`. Each clip is trimmed, EQ'd, lightly compressed and loudness-matched to 48 kHz mono in `vo/<id>.wav`, with lengths in `vo/durations.json`.
 2. **Capture:** `record.cjs` drives Playwright against two local builds: mainnet on :3100 and testnet (`NEXT_PUBLIC_CLUSTER=devnet`) on :3101.

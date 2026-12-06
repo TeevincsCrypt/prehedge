@@ -1,26 +1,79 @@
 {
- "intro": [
+ "pitch": [
   {
-   "id": "i1",
-   "cap": "Meet PRE-HEDGE: trade perps on Solana, and hedge the downside with prediction markets.",
-   "say": "Meet Pre-Hedge. Trade perps on Solana, and hedge the downside with prediction markets."
+   "id": "k1",
+   "scene": "wick",
+   "step": 1,
+   "cap": "Every perp trader knows this one: you're right about the direction, and a single wick still liquidates you.",
+   "say": "Every perp trader knows this one. You're right about the direction, and a single wick still liquidates you."
+  },
+  {
+   "id": "k2",
+   "scene": "options",
+   "step": 1,
+   "cap": "Today there are three bad options: close early, trust a stop-loss that can fill at the worst price, or just hope.",
+   "say": "Today, there are three bad options. Close early. Trust a stop loss that can fill at the worst price. Or just hope."
+  },
+  {
+   "id": "k3",
+   "scene": "brand",
+   "step": 1,
+   "cap": "PRE-HEDGE adds a fourth: keep the trade open, and buy protection that pays if the bad move happens.",
+   "say": "Pre-Hedge adds a fourth. Keep the trade open, and buy protection that pays, if the bad move happens."
+  },
+  {
+   "id": "k4",
+   "scene": "token",
+   "step": 1,
+   "cap": "The protection is a prediction-market position, like \"SOL below $52 by Friday\": a fraction of a dollar per token, $1 if it hits.",
+   "say": "That protection is a prediction market position, like, sol below fifty-two dollars by Friday. You pay a fraction of a dollar per token, and it pays one dollar if it hits."
+  },
+  {
+   "id": "k5",
+   "scene": "combo",
+   "step": 1,
+   "cap": "PRE-HEDGE picks the market that fits your exact trade, sizes it, and shows your combined result before you sign.",
+   "say": "Pre-Hedge picks the market that fits your exact trade, sizes it, and shows your combined result, before you sign."
+  },
+  {
+   "id": "k6",
+   "scene": "combo",
+   "step": 2,
+   "cap": "If the crash comes, the hedge cushions it. If it doesn't, you keep the upside, minus a small premium.",
+   "say": "If the crash comes, the hedge cushions it. If it doesn't, you keep the upside, minus a small premium."
+  },
+  {
+   "id": "k7",
+   "scene": "stack",
+   "step": 1,
+   "cap": "Built on Solana: real perps on Jupiter, hedges on the PREDICT pm-AMM, and every number verified on-chain.",
+   "say": "It's built on Solana. Real perps on Jupiter, hedges on Predict's P-M-A-M-M, and every number verified on-chain."
+  },
+  {
+   "id": "k8",
+   "scene": "stack",
+   "step": 2,
+   "cap": "For traders, it's a way to stay in the trade. For prediction markets, it's real demand: hedgers.",
+   "say": "For traders, it's a way to stay in the trade. And for prediction markets, it brings real demand. Hedgers."
+  },
+  {
+   "id": "k9",
+   "scene": "live",
+   "step": 1,
+   "cap": "Let's see it live.",
+   "say": "Let's see it live."
   }
  ],
  "landing": [
   {
    "id": "l1",
-   "cap": "If you trade perps, you're always one wick away from liquidation.",
-   "say": "If you trade perps, you're always one wick away from liquidation."
+   "cap": "This is the live app at prehedge.vercel.app, starting with the landing page.",
+   "say": "This is the live app, at prehedge dot vercel dot app, starting with the landing page."
   },
   {
    "id": "l2",
-   "cap": "Close early and you lose the upside. A stop-loss can fill at the worst possible price.",
-   "say": "Close early, and you give up the upside. Set a stop loss, and it can fill at the worst possible price."
-  },
-  {
-   "id": "l3",
-   "cap": "PRE-HEDGE keeps your trade open, and adds protection from PREDICT's pm-AMM prediction markets.",
-   "say": "Pre-Hedge keeps your trade open, and adds protection from Predict's P-M-A-M-M prediction markets."
+   "cap": "It lays out the tail risk perp traders carry, and the flow: trade, identify risk, hedge, monitor.",
+   "say": "It lays out the tail risk perp traders carry, and the flow. Trade, identify the risk, hedge, and monitor."
   },
   {
    "id": "l4",

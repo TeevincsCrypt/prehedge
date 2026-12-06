@@ -122,9 +122,8 @@ const SEGMENTS = [
   ["intro", { url: `file://${S}/cards/intro.html`, settle: 200, tail: 700 }, [{ say: "i1", min: 1.2 }]],
   ["landing", { url: `${MAIN}/`, settle: 3500 }, [
     { say: "l1", do: async (h) => { await h.point(h.page.locator("h1").first(), 900, 0.35, 0.7); } },
-    { say: "l2", do: async (h) => { await h.scrollToEl(h.page.locator("#problem, section:has-text('Closing kills the upside')").first(), 90, 1400); await h.point(h.page.getByText("Closing kills the upside").first(), 800); } },
-    { say: "l3", do: async (h) => { await h.scrollTo(0, 1300); await h.point(h.page.getByText("Hedge", { exact: true }).first(), 700); } },
-    { say: "l4", do: async (h) => { await h.drag(h.page.locator('input[type="range"]').first(), -170, 3200); } },
+    { say: "l2", do: async (h) => { await h.scrollToEl(h.page.locator("#problem, section:has-text('Closing kills the upside')").first(), 90, 1400); await h.point(h.page.getByText("Closing kills the upside").first(), 800); await h.wait(500); const f = h.page.getByText(/identify risk/i).first(); if (await f.count()) { await h.scrollToEl(f, 380, 900); await h.point(f, 700); } } },
+    { say: "l4", do: async (h) => { await h.scrollTo(0, 1100); await h.wait(200); await h.drag(h.page.locator('input[type="range"]').first(), -170, 3200); } },
   ]],
   ["trade", { url: `${MAIN}/app/trade`, settle: 6000 }, [
     { say: "t1", do: async (h) => { for (const a of ["SOL-PERP", "ETH-PERP", "BTC-PERP"]) { await h.point(h.page.locator(`button:has-text("${a}")`).first(), 750, 0.3, 0.5); await h.wait(550); } } },
