@@ -8,6 +8,7 @@
   <a href="https://prehedge.vercel.app"><b>Live app (mainnet)</b></a> ·
   <a href="https://prehedge-testnet.vercel.app"><b>Live app (testnet)</b></a> ·
   <a href="brand/video/prehedge-demo.mp4"><b>Demo video (3:29)</b></a> ·
+  <a href="brand/video/prehedge-technical.mp4"><b>Technical video (3:27)</b></a> ·
   <a href="brand/video/prehedge-launch.mp4">Launch video (0:36)</a>
 </p>
 
@@ -29,7 +30,8 @@ TRADE  →  IDENTIFY RISK  →  FIND HEDGE  →  PURCHASE PROTECTION  →  MONIT
 |---|---|---|
 | 🟢 Mainnet | **[prehedge.vercel.app](https://prehedge.vercel.app)** | Real money: Jupiter Perps + PREDICT pm-AMM with USDC. Only on-chain positions; no demo or manual trades |
 | 🧪 Testnet | **[prehedge-testnet.vercel.app](https://prehedge-testnet.vercel.app)** | Same app on Solana devnet: 1-tap demo wallet with free test USDC and hundreds of live pm-AMM markets |
-| 🎬 Demo | [`brand/video/prehedge-demo.mp4`](brand/video/prehedge-demo.mp4) ([captions](brand/video/prehedge-demo.srt)) | Narrated walkthrough of the full flow |
+| 🎬 Demo | [`brand/video/prehedge-demo.mp4`](brand/video/prehedge-demo.mp4) ([captions](brand/video/prehedge-demo.srt)) | Narrated walkthrough of the full flow, including a real devnet hedge purchase |
+| 🛠 Technical | [`brand/video/prehedge-technical.mp4`](brand/video/prehedge-technical.mp4) ([captions](brand/video/prehedge-technical.srt)) | Architecture, Jupiter Perps client, pm-AMM integration, hedge maths, safety and proof, with real code |
 
 The **Mainnet / Testnet** switch in the top bar moves between the two sites on the same page.
 
@@ -220,6 +222,7 @@ The resolver records the observed price, its `publish_time`, how late it was obs
 ## Media
 
 - Demo walkthrough: [`brand/video/prehedge-demo.mp4`](brand/video/prehedge-demo.mp4), with captions in [`prehedge-demo.srt`](brand/video/prehedge-demo.srt). How it was made: [`brand/video/demo-src`](brand/video/demo-src). Voice: Kokoro TTS (Apache 2.0). Music: original.
+- Technical walkthrough: [`brand/video/prehedge-technical.mp4`](brand/video/prehedge-technical.mp4), captions in [`prehedge-technical.srt`](brand/video/prehedge-technical.srt), sources in [`brand/video/tech-src`](brand/video/tech-src).
 - Launch video: [`brand/video/prehedge-launch.mp4`](brand/video/prehedge-launch.mp4)
 - Logo and X assets: [`public/logo.svg`](public/logo.svg), [`brand/x`](brand/x)
 

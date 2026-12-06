@@ -1,0 +1,69 @@
+ ✓ src/lib/pmamm/quote.test.ts > pm-AMM quote > prices a symmetric pool at 50%
+ ✓ src/lib/pmamm/quote.test.ts > pm-AMM quote > matches the SDK reference math on the post-fee input
+ ✓ src/lib/pmamm/quote.test.ts > pm-AMM quote > buying YES and buying NO are symmetric at 50%
+ ✓ src/lib/pmamm/quote.test.ts > pm-AMM quote > tokens received > USDC spent while price < 1 (each token pays 1)
+ ✓ src/lib/pmamm/quote.test.ts > pm-AMM quote > rescales reserves for accrual (idle market)
+ ✓ src/lib/pmamm/quote.test.ts > pm-AMM quote > refuses resolved/expired markets
+ ✓ src/lib/pmamm/quote.test.ts > pm-AMM quote > minOutput applies slippage
+ ✓ src/lib/pmamm/quote.test.ts > pm-AMM quote > sell-back returns less than bought (fees both ways)
+ ✓ src/lib/pmamm/quote.test.ts > pm-AMM quote > amountInForOutput inverts the quote
+ ✓ src/lib/risk/engine.test.ts > Smart Hedge Engine > stress price respects liquidation
+ ✓ src/lib/risk/engine.test.ts > Smart Hedge Engine > relevance: only markets that pay in the adverse tail and not in the good tail
+ ✓ src/lib/risk/engine.test.ts > Smart Hedge Engine > sizes hedges with real quotes and reports coherent metrics
+ ✓ src/lib/markets/parse.test.ts > parseMarketTitle on real devnet titles > SOL<=65.00 by 2026-12-03 08:00Z
+ ✓ src/lib/markets/parse.test.ts > parseMarketTitle on real devnet titles > TW:SOL>=84.03:2026-12-02T16:00Z
+ ✓ src/lib/markets/parse.test.ts > parseMarketTitle on real devnet titles > AEGIS: SOL above $70 at Dec 8 21:00 UTC?
+ ✓ src/lib/markets/parse.test.ts > parseMarketTitle on real devnet titles > BASIS|SOL|above|72|1796504400
+ ✓ src/lib/markets/parse.test.ts > parseMarketTitle on real devnet titles > Pulse: SOL <= $63.20 on Dec 3 UTC
+ ✓ src/lib/markets/parse.test.ts > parseMarketTitle on real devnet titles > BTC above $65k by Dec 9?
+ ✓ src/lib/markets/parse.test.ts > parseMarketTitle on real devnet titles > Will BTC close above $100,000 on Dec 4?
+ ✓ src/lib/markets/parse.test.ts > parseMarketTitle on real devnet titles > SOL < 120 USD by 2026-12-06
+ ✓ src/lib/markets/parse.test.ts > parseMarketTitle on real devnet titles > PRE-HEDGE: SOL below $66 at Dec 9 00:00 UTC (Pyth)
+ ✓ src/lib/markets/parse.test.ts > parseMarketTitle on real devnet titles > Crowd Vault: SOL Holds Above $69.00 (48h Perp Liq Shield)
+ ✓ src/lib/markets/parse.test.ts > parseMarketTitle on real devnet titles > rejects non-threshold and relative markets
+ ✓ src/lib/markets/parse.test.ts > parseMarketTitle on real devnet titles > conditionHolds respects inclusivity
+ ✓ src/lib/perps/jupiter.test.ts > Jupiter Perps accounts (live mainnet fixtures) > custody constants match the decoded on-chain custodies
+ ✓ src/lib/perps/jupiter.test.ts > Jupiter Perps accounts (live mainnet fixtures) > decodes Doves Ag prices and checks the feed id
+ ✓ src/lib/perps/jupiter.test.ts > Jupiter Perps accounts (live mainnet fixtures) > decodes a live position and re-derives its address
+ ✓ src/lib/perps/jupiter.test.ts > Jupiter Perps accounts (live mainnet fixtures) > borrow fee follows the custody's cumulative rate
+ ✓ src/lib/perps/jupiter.test.ts > request instructions > rebuilds a real USDC-funded BTC long request byte for byte
+ ✓ src/lib/perps/jupiter.test.ts > request instructions > builds a close request for an entire position
+ ✓ src/lib/perps/jupiter.test.ts > perp maths > P&L is linear on notional
+ ✓ src/lib/perps/jupiter.test.ts > perp maths > liquidation price: leverage reaches the max
+ ✓ src/lib/perps/jupiter.test.ts > perp maths > quotes an open with fees, limits and checks
+ ✓ src/lib/risk/perp.test.ts > perp P&L (independent hand-computed cases) > collateral = notional / leverage
+ ✓ src/lib/risk/perp.test.ts > perp P&L (independent hand-computed cases) > long P&L is linear on notional, not multiplied by leverage
+ ✓ src/lib/risk/perp.test.ts > perp P&L (independent hand-computed cases) > short P&L mirrors long
+ ✓ src/lib/risk/perp.test.ts > perp P&L (independent hand-computed cases) > estimated liquidation price (isolated, 0.5% MMR)
+ ✓ src/lib/risk/perp.test.ts > perp P&L (independent hand-computed cases) > loss is capped at collateral after liquidation
+ ✓ src/lib/risk/perp.test.ts > perp P&L (independent hand-computed cases) > uses a user-supplied liquidation price when given
+ ✓ src/lib/risk/perp.test.ts > perp P&L (independent hand-computed cases) > stop-loss fills at the stop price (no gap)
+ ✓ src/lib/risk/perp.test.ts > perp P&L (independent hand-computed cases) > distance to liquidation
+ ✓ src/lib/risk/perp.test.ts > perp P&L (independent hand-computed cases) > adverse scenarios move against the position
+ ✓ src/lib/risk/perp.test.ts > perp P&L (independent hand-computed cases) > validation
+ ✓ src/lib/sponsor-policy.test.ts > sponsor policy > accepts a normal sponsored swap
+ ✓ src/lib/sponsor-policy.test.ts > sponsor policy > accepts a claim
+ ✓ src/lib/sponsor-policy.test.ts > sponsor policy > rejects a SOL transfer from the sponsor
+ ✓ src/lib/sponsor-policy.test.ts > sponsor policy > rejects other pm-AMM instructions (e.g. create market)
+ ✓ src/lib/sponsor-policy.test.ts > sponsor policy > rejects sponsor as trader or inside the pm-AMM accounts
+ ✓ src/lib/sponsor-policy.test.ts > sponsor policy > rejects priority fees
+ ✓ src/lib/sponsor-policy.test.ts > sponsor policy > rejects ATAs for someone else
+ ✓ src/lib/sponsor-policy.test.ts > sponsor policy > rejects when the fee payer is not the sponsor
+ ✓ src/lib/risk/pnl.test.ts > live hedge P&L > values active hedges at the AMM mark
+ ✓ src/lib/risk/pnl.test.ts > live hedge P&L > won pays 1 per token, lost is worth 0
+ ✓ src/lib/risk/pnl.test.ts > live hedge P&L > unknown cost adds no invented profit or loss
+ ✓ src/lib/risk/pnl.test.ts > live hedge P&L > combines positions
+ ✓ src/lib/markets/tripwire.test.ts > tripwire terms > decodes the live accounts
+ ✓ src/lib/markets/tripwire.test.ts > tripwire terms > both strikes sit ±5% around one reference
+ ✓ src/lib/markets/tripwire.test.ts > tripwire terms > validates against the pm-AMM market
+ ✓ src/lib/markets/tripwire.test.ts > tripwire terms > decodes the touch record (live data after SOL touched the −5% strike)
+ ✓ src/lib/markets/tripwire.test.ts > tripwire terms > rejects other data
+ ✓ src/lib/risk/hedge.test.ts > combined perp + hedge scenarios (reproduces the brief's table) > SOL at 150
+ ✓ src/lib/risk/hedge.test.ts > combined perp + hedge scenarios (reproduces the brief's table) > SOL at 145
+ ✓ src/lib/risk/hedge.test.ts > combined perp + hedge scenarios (reproduces the brief's table) > SOL at 134.99
+ ✓ src/lib/risk/hedge.test.ts > combined perp + hedge scenarios (reproduces the brief's table) > SOL at 125
+ ✓ src/lib/risk/hedge.test.ts > combined perp + hedge scenarios (reproduces the brief's table) > strict 'below' does not pay exactly at the strike
+ ✓ src/lib/risk/hedge.test.ts > combined perp + hedge scenarios (reproduces the brief's table) > basis-risk override: market resolves NO despite the drop
+ ✓ src/lib/risk/hedge.test.ts > combined perp + hedge scenarios (reproduces the brief's table) > protective side selection
+ ✓ src/lib/risk/hedge.test.ts > combined perp + hedge scenarios (reproduces the brief's table) > NO on 'above K' pays at or below K
+ ✓ src/lib/risk/hedge.test.ts > combined perp + hedge scenarios (reproduces the brief's table) > coverage = net hedge result / perp loss

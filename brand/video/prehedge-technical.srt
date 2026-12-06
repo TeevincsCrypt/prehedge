@@ -1,0 +1,96 @@
+1
+00:00:01,259 --> 00:00:08,285
+PRE-HEDGE technical walkthrough: how perps and prediction-market hedges fit together on Solana.
+
+2
+00:00:09,302 --> 00:00:15,927
+PRE-HEDGE is a Next.js app. Everything that signs runs in the browser, through the user's own wallet.
+
+3
+00:00:16,036 --> 00:00:24,753
+It composes three on-chain systems: Jupiter Perpetuals for the trade, the PREDICT pm-AMM for the hedge, and oracles for prices.
+
+4
+00:00:24,866 --> 00:00:32,282
+A thin server layer relays allow-listed RPC calls and indexes markets. It never holds a user's key.
+
+5
+00:00:33,300 --> 00:00:40,781
+Jupiter publishes no TypeScript SDK, so the client is built from the program's on-chain Anchor IDL.
+
+6
+00:00:40,890 --> 00:00:50,562
+A small Borsh codec encodes requests and decodes positions. It uses DataView, so 64-bit fields work in the browser.
+
+7
+00:00:50,672 --> 00:00:58,970
+Positions and requests are program-derived addresses. Our open request matches a real mainnet request, byte for byte.
+
+8
+00:00:59,082 --> 00:01:08,227
+One signature creates a market request. A keeper fills it at the oracle price in about a second, and we read the position back.
+
+9
+00:01:09,245 --> 00:01:17,879
+Marks come from Jupiter's Doves oracle accounts, decoded from raw bytes and checked by feed id, or from Pyth, whichever is fresher.
+
+10
+00:01:18,893 --> 00:01:25,698
+For hedges, we read every account of the PREDICT pm-AMM program, and keep the markets with a price threshold.
+
+11
+00:01:25,806 --> 00:01:34,284
+Terms are ranked by trust: oracle terms stored on-chain, a published Pyth rule, or terms parsed from the title, which are flagged.
+
+12
+00:01:34,395 --> 00:01:41,138
+The tripwire program also records a touch on-chain. We decode it, and take that market off the hedge list.
+
+13
+00:01:42,150 --> 00:01:50,928
+Quotes are exact: a port of PREDICT's quote math, with reserves rescaled for accrual, the 2% fee and price impact.
+
+14
+00:01:51,038 --> 00:01:57,149
+It's unit-tested against the official SDK, so the number in the dialog is the number on-chain.
+
+15
+00:01:58,162 --> 00:02:07,769
+Every transaction runs one pipeline: build, simulate, size the compute, sign, send, and confirm by polling with re-broadcast.
+
+16
+00:02:07,877 --> 00:02:14,741
+Then we verify: the amounts spent and received are read back from the confirmed transaction's token balances.
+
+17
+00:02:15,748 --> 00:02:25,393
+The Smart Hedge Engine is deterministic. Perp P&L is linear on notional; leverage only sets collateral and the liquidation price.
+
+18
+00:02:25,504 --> 00:02:34,979
+A hedge is a digital payout. Combined P&L is perp plus payout minus premium; coverage is what the hedge recovers.
+
+19
+00:02:35,091 --> 00:02:44,515
+Candidates are sized with exact quotes and ranked, with basis-risk flags: strike gap, touch vs close, resolver, expiry, liquidity.
+
+20
+00:02:45,530 --> 00:02:54,675
+Honest by design: mainnet shows only on-chain positions, manual ones are always labelled, and a hedge is never called insurance.
+
+21
+00:02:54,786 --> 00:03:03,853
+No keys in the frontend. Secrets stay on the server, and the devnet fee sponsor only co-signs swaps that pass a tested policy.
+
+22
+00:03:04,872 --> 00:03:12,170
+69 tests cover the maths, the codecs on live mainnet fixtures, the quotes, the title parser and the engine.
+
+23
+00:03:12,278 --> 00:03:19,014
+And it runs for real: this hedge from our demo confirmed on devnet, with the amounts verified on-chain.
+
+24
+00:03:20,028 --> 00:03:24,891
+PRE-HEDGE is open source, and live at prehedge.vercel.app.
+
